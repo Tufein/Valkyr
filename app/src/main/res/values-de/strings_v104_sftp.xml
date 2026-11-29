@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.4: SFTP as a cloud target -->
+<resources>
+    <string name="v104_server_hint">Die Adresse deines WebDAV-Servers, zum Beispiel https://cloud.beispiel.de. Nextcloud und ownCloud werden erkannt: Valkyr findet die Dateiadresse (…/remote.php/dav/files/dein-name/) selbst. Ein eingefügter Link aus der Weboberfläche funktioniert ebenfalls. Für einen S3-kompatiblen Bucket (Amazon S3, MinIO, Backblaze B2, Wasabi, Cloudflare R2) schreibe s3://host/bucket, oder s3+http://host:9000/bucket für unverschlüsseltes http im eigenen Netz, optional mit ?region=eu-west-1. Dann ist der Benutzername der Zugriffsschlüssel, das Passwort der geheime Schlüssel und der Ordner das Präfix im Bucket. Für einen SFTP-Server schreibst du sftp://host/pfad (oder sftp://host:2222/pfad); Benutzername und Passwort sind die Anmeldung, und der erste erfolgreiche Test merkt sich den Hostschlüssel des Servers.</string>
+    <string name="v104_hostkey">Hostschlüssel</string>
+    <string name="v104_hostkey_pinned">Gemerkt: %1$s. Ein Server mit anderem Schlüssel wird abgelehnt.</string>
+    <string name="v104_hostkey_unpinned">Der erste erfolgreiche Test merkt sich den Hostschlüssel des Servers.</string>
+    <string name="v104_hostkey_err">Der Hostschlüssel des Servers ist nicht der gemerkte. Hast du den Server absichtlich gewechselt, wähle Vergessen und teste erneut.</string>
+</resources>

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.tufein.valkyr.util.CertTrust
 import com.tufein.valkyr.util.WebDavPaths
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,7 @@ class CloudMirrorSettings @Inject constructor(@param:ApplicationContext private 
         val USER = stringPreferencesKey("mirror_user")
         val PASSWORD = stringPreferencesKey("mirror_password")
         val FOLDER = stringPreferencesKey("mirror_folder")
+        val TRUST = stringPreferencesKey("mirror_trust")
         val COPY_AT = longPreferencesKey("mirror_copy_at")
         val COPY_NAME = stringPreferencesKey("mirror_copy_name")
         val COPY_BYTES = longPreferencesKey("mirror_copy_bytes")
@@ -53,7 +55,8 @@ class CloudMirrorSettings @Inject constructor(@param:ApplicationContext private 
             server = p[Keys.URL] ?: "",
             user = p[Keys.USER] ?: "",
             password = p[Keys.PASSWORD] ?: "",
-            folder = p[Keys.FOLDER] ?: WebDavPaths.DEFAULT_FOLDER
+            folder = p[Keys.FOLDER] ?: WebDavPaths.DEFAULT_FOLDER,
+            trustFingerprint = p[Keys.TRUST] ?: ""
         )
     }.distinctUntilChanged()
 
@@ -76,7 +79,20 @@ class CloudMirrorSettings @Inject constructor(@param:ApplicationContext private 
         remove(Keys.TEST_AT); remove(Keys.ERROR)
     }
 
-    suspend fun setServer(value: String) = store.edit { it[Keys.URL] = WebDavPaths.stripCredentials(value); it.forgetResult() }
+    suspend fun setServer(value: String) = store.edit {
+        val clean = WebDavPaths.stripCredentials(value)
+        // A new address also forgets the key or certificate pinned for the old one.
+        fun origin(address: String) = WebDavPaths.normalizeServer(address)?.let { s -> WebDavPaths.originOf(s) }.orEmpty()
+        if (origin(it[Keys.URL].orEmpty()) != origin(clean)) it.remove(Keys.TRUST)
+        it[Keys.URL] = clean
+        it.forgetResult()
+    }
+
+    /** 10.4: pins the SHA-256 (hex) of the SFTP host key (or certificate) the user's test saw; empty forgets it. */
+    suspend fun setTrust(value: String) = store.edit {
+        if (CertTrust.isValid(value)) it[Keys.TRUST] = CertTrust.normalize(value) else it.remove(Keys.TRUST)
+    }
+
     suspend fun setUser(value: String) = store.edit { it[Keys.USER] = value.trim(); it.forgetResult() }
     suspend fun setPassword(value: String) = store.edit { it[Keys.PASSWORD] = value; it.forgetResult() }
     suspend fun setFolder(value: String) = store.edit {

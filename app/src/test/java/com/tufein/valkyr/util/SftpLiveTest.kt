@@ -1,0 +1,52 @@
+package com.tufein.valkyr.util
+
+import com.tufein.valkyr.data.service.SftpFs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+
+/**
+ * Runs against a real SFTP server when VALKYR_SFTP_URL (sftp://host:port/path), VALKYR_SFTP_USER and VALKYR_SFTP_PASS are
+ * set (the folder must exist); skipped everywhere else, so CI never needs a server.
+ */
+class SftpLiveTest {
+    private val url = System.getenv("VALKYR_SFTP_URL")
+    private val user = System.getenv("VALKYR_SFTP_USER").orEmpty()
+    private val pass = System.getenv("VALKYR_SFTP_PASS").orEmpty()
+
+    private fun target() = SftpTarget.parse(url)!!
+
+    @Test fun `a real server is pinned, used and refused with another key`() {
+        assumeTrue(url != null)
+        val t = target()
+        val learning = SftpFs(t.host, t.port, user, pass, pinned = "", learn = true)
+        val store = FsDavStore(learning, t.baseUrl)
+        val connection = CloudBackupEngine.connectFs(store, t.baseUrl, "ValkyrLiveTest")
+        val key = learning.learnedFingerprint
+        assertNotNull(key)
+        // Unpinned and not learning: refused.
+        try { FsDavStore(SftpFs(t.host, t.port, user, pass, "", false), t.baseUrl).exists(t.baseUrl); fail() } catch (e: DavException) { assertEquals(DavProblem.TLS, e.problem) }
+        // A wrong key: refused. A wrong password: AUTH.
+        try { FsDavStore(SftpFs(t.host, t.port, user, pass, "00".repeat(32), false), t.baseUrl).exists(t.baseUrl); fail() } catch (e: DavException) { assertEquals(DavProblem.TLS, e.problem) }
+        try { FsDavStore(SftpFs(t.host, t.port, user, pass + "x", key!!, false), t.baseUrl).exists(t.baseUrl); fail() } catch (e: DavException) { assertEquals(DavProblem.AUTH, e.problem) }
+
+        // The pinned key works for everything the app does.
+        val pinned = FsDavStore(SftpFs(t.host, t.port, user, pass, key!!, false), t.baseUrl)
+        val file = WebDavPaths.child(connection.rootUrl, "hello world.txt")
+        pinned.put(file, "héllo".toByteArray(), "text/plain")
+        assertEquals("héllo", pinned.get(file, 100)!!.bytes.toString(Charsets.UTF_8))
+        assertTrue(pinned.list(connection.rootUrl).any { it.name == "hello world.txt" && it.size == 6L })
+        assertTrue(pinned.moveNoReplace(file, WebDavPaths.child(connection.rootUrl, "moved.txt")))
+        pinned.putStream(file, 4, { byteArrayOf(1, 2, 3, 4).inputStream() })
+        assertEquals(4, pinned.getStream(file) { it.readBytes().size })
+        val local = FakeLocal(SyncLibrary(favourites = mapOf("snes|Zelda.sfc" to 1L)))
+        val engine = DeviceSyncEngine(pinned, t.baseUrl, connection.rootUrl, local)
+        assertTrue(kotlinx.coroutines.runBlocking { engine.sync(DeviceSyncEngine.Device("id", "Live")) } is DeviceSyncEngine.Outcome.Synced)
+        pinned.delete(connection.rootUrl)
+        assertTrue(!pinned.exists(connection.rootUrl))
+        (pinned.fs as SftpFs).close()
+    }
+}

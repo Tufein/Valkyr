@@ -9,7 +9,10 @@ import com.tufein.valkyr.util.CloudNotConfiguredException
 import com.tufein.valkyr.util.DavException
 import com.tufein.valkyr.util.DavProblem
 import com.tufein.valkyr.util.DavStore
+import com.tufein.valkyr.util.CertTrust
+import com.tufein.valkyr.util.FsDavStore
 import com.tufein.valkyr.util.S3Target
+import com.tufein.valkyr.util.SftpTarget
 import com.tufein.valkyr.util.WebDavPaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +34,11 @@ class CloudConnection @Inject constructor(
     private val settings: CloudSettings
 ) {
     /** A client for the saved login, the server address that answers and the app's folder there. */
-    class Session(val store: DavStore, val serverUrl: String, val rootUrl: String)
+    class Session(
+        val store: DavStore, val serverUrl: String, val rootUrl: String,
+        /** 10.4: the SFTP host key (SHA-256, hex) seen while testing with none pinned; the caller saves it. */
+        val learnedFingerprint: String? = null
+    )
 
     /**
      * Tests [config]: tries the addresses it may mean, creates the folder (with `backups` and
@@ -44,13 +51,16 @@ class CloudConnection @Inject constructor(
         if (!tested.isConfigured) throw CloudNotConfiguredException()
         val now = System.currentTimeMillis()
         try {
-            val s3 = S3Target.parse(tested.server)
-            val connection = if (s3 != null) CloudBackupEngine.connectS3(clientFor(tested), s3, tested.folder)
-            else CloudBackupEngine.connect(WebDavClient(tested.user, tested.password, tested.trustFingerprint), tested.server, tested.user, tested.folder)
+            val (connection, learned) = connectWith(tested, learn = tested.trustFingerprint.isEmpty())
             var saved = tested
+            // 10.4: the first successful test of an SFTP server pins its host key; later connections must match it.
+            if (learned != null && tested.trustFingerprint.isEmpty()) {
+                settings.setTrustFingerprint(learned)
+                saved = saved.copy(trustFingerprint = CertTrust.normalize(learned))
+            }
             if (connection.serverUrl != WebDavPaths.normalizeServer(tested.server)) {
                 settings.setServer(connection.serverUrl)
-                saved = tested.copy(server = connection.serverUrl)
+                saved = saved.copy(server = connection.serverUrl)
             }
             settings.recordTest(now, null, keyOf(saved))
             Log.i(TAG, "Connection test passed")
@@ -68,19 +78,39 @@ class CloudConnection @Inject constructor(
      * 9.5: a tested session for any login, used for the second cloud. Unlike [test] it records
      * nothing about the main cloud and saves nothing.
      */
-    suspend fun connect(config: CloudConfig): Session = withContext(Dispatchers.IO) {
+    suspend fun connect(config: CloudConfig, learn: Boolean = false): Session = withContext(Dispatchers.IO) {
         if (!config.isConfigured) throw CloudNotConfiguredException()
-        val store = clientFor(config)
-        val s3 = S3Target.parse(config.server)
-        val connection = if (s3 != null) CloudBackupEngine.connectS3(store, s3, config.folder)
-        else CloudBackupEngine.connect(store, config.server, config.user, config.folder)
-        Session(store, connection.serverUrl, connection.rootUrl)
+        val store = clientFor(config, learn)
+        val connection = connectStore(store, config)
+        Session(store, connection.serverUrl, connection.rootUrl, learnedKey(store))
     }
 
-    /** The store for [config]: an S3 bucket when the address is `s3://…` (access key = user, secret key = password), otherwise WebDAV. */
-    private fun clientFor(config: CloudConfig): DavStore =
-        S3Target.parse(config.server)?.let { S3Client(it, config.user.trim(), config.password) }
-            ?: WebDavClient(config.user, config.password, config.trustFingerprint)
+    private fun connectWith(config: CloudConfig, learn: Boolean): Pair<CloudBackupEngine.Connection, String?> {
+        val store = clientFor(config, learn)
+        val connection = connectStore(store, config)
+        return connection to learnedKey(store)
+    }
+
+    private fun connectStore(store: DavStore, config: CloudConfig): CloudBackupEngine.Connection {
+        S3Target.parse(config.server)?.let { return CloudBackupEngine.connectS3(store, it, config.folder) }
+        SftpTarget.parse(config.server)?.let { return CloudBackupEngine.connectFs(store, it.baseUrl, config.folder) }
+        return CloudBackupEngine.connect(store, config.server, config.user, config.folder)
+    }
+
+    private fun learnedKey(store: DavStore): String? = ((store as? FsDavStore)?.fs as? SftpFs)?.learnedFingerprint
+
+    /**
+     * The store for [config]: an S3 bucket when the address is `s3://…` (access key = user, secret key = password), an
+     * SFTP server when it is `sftp://…` (host key pinned by the trust fingerprint; [learn] lets a test see the key), otherwise WebDAV.
+     */
+    private fun clientFor(config: CloudConfig, learn: Boolean = false): DavStore {
+        S3Target.parse(config.server)?.let { return S3Client(it, config.user.trim(), config.password) }
+        SftpTarget.parse(config.server)?.let {
+            val pinned = if (CertTrust.isValid(config.trustFingerprint)) CertTrust.normalize(config.trustFingerprint) else ""
+            return FsDavStore(SftpFs(it.host, it.port, config.user.trim(), config.password, pinned, learn && pinned.isEmpty()), it.baseUrl)
+        }
+        return WebDavClient(config.user, config.password, config.trustFingerprint)
+    }
 
     /** A session for the saved settings; runs [test] first when they were not tested as they are now. */
     suspend fun open(): Session = withContext(Dispatchers.IO) {

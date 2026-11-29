@@ -37,7 +37,7 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
     when (editor) {
         MirrorEditor.SERVER -> DavTextDialog(
             title = stringResource(R.string.dav_server),
-            hint = stringResource(R.string.dav_server_dialog_hint),
+            hint = stringResource(R.string.v104_server_hint),
             label = stringResource(R.string.dav_server),
             value = ui.server,
             keyboard = KeyboardType.Uri,

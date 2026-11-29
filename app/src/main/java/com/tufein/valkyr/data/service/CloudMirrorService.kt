@@ -37,7 +37,10 @@ class CloudMirrorService @Inject constructor(
     /** Tests the login: finds the working address, prepares the folder and writes a test file. */
     suspend fun test(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
-            open(settings.config.first())
+            val config = settings.config.first()
+            val session = open(config, learn = config.trustFingerprint.isEmpty())
+            // 10.4: the first successful test of an SFTP server pins its host key.
+            session.learnedFingerprint?.let { if (config.trustFingerprint.isEmpty()) settings.setTrust(it) }
             settings.recordTest(System.currentTimeMillis(), null)
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -50,10 +53,10 @@ class CloudMirrorService @Inject constructor(
     }
 
     /** A ready session for the second cloud; always tested first, so a half-typed address is never written to. */
-    suspend fun open(config: CloudConfig? = null): CloudConnection.Session {
+    suspend fun open(config: CloudConfig? = null, learn: Boolean = false): CloudConnection.Session {
         val c = config ?: settings.config.first()
         if (!c.isConfigured) throw CloudNotConfiguredException()
-        return connection.connect(c)
+        return connection.connect(c, learn)
     }
 
     /** Writes [sealed] to the second cloud when one is set up; true when it was written. Never throws except on cancellation. */

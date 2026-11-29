@@ -19,6 +19,17 @@
 # Jsoup optional dependency on RE2J
 -dontwarn com.google.re2j.**
 
+# 10.4: JSch loads its ciphers, key exchanges and signatures by name
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
+-dontwarn org.ietf.jgss.**
+-dontwarn org.slf4j.**
+-dontwarn javax.naming.**
+-dontwarn com.sun.jna.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn java.lang.management.**
+
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.

@@ -23,6 +23,7 @@ espressoCore = "3.7.0"
 roomCommonJvm = "2.8.4"
 roomKtx = "2.8.4"
 jsoup = "1.22.1"
+jsch = "2.28.8"
 sevenZipJBinding = "Release-16.02-2.03"
 coil = "2.7.0"
 zxing = "3.5.3"
@@ -81,6 +82,7 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 
 # Web Scraping
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
 
 # Archive Processing
 seven-zip-jbinding = { module = "com.github.omicronapps:7-Zip-JBinding-4Android", version.ref = "sevenZipJBinding" }

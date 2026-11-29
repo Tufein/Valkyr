@@ -60,7 +60,7 @@ object CloudMessages {
         DavProblem.REDIRECT -> context.getString(R.string.dav_err_redirect, detail?.let { WebDavPaths.hostOf(it) }?.takeIf { it.isNotBlank() } ?: "?")
         DavProblem.NETWORK -> context.getString(R.string.dav_err_network)
         DavProblem.TIMEOUT -> context.getString(R.string.dav_err_timeout)
-        DavProblem.TLS -> context.getString(R.string.dav_err_tls)
+        DavProblem.TLS -> context.getString(if (detail == SftpFs.HOST_KEY_DETAIL) R.string.v104_hostkey_err else R.string.dav_err_tls)
         DavProblem.BAD_URL -> context.getString(R.string.dav_err_bad_url)
         DavProblem.BAD_RESPONSE -> context.getString(R.string.dav_err_bad_response)
     }

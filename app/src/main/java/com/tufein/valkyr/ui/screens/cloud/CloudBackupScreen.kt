@@ -99,7 +99,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
     when (editor) {
         DavEditor.SERVER -> DavTextDialog(
             title = stringResource(R.string.dav_server),
-            hint = stringResource(R.string.dav_server_dialog_hint),
+            hint = stringResource(R.string.v104_server_hint),
             label = stringResource(R.string.dav_server),
             value = ui.server,
             keyboard = KeyboardType.Uri,
@@ -263,6 +263,18 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     // Only for a server whose certificate Android does not trust (self-signed, private CA).
                     val tlsProblem = failed && (CloudErrors.decode(ui.records.lastTestError) as? CloudErrors.Decoded.Dav)?.problem == DavProblem.TLS
                     val https = WebDavPaths.normalizeServer(ui.server)?.let { CertTrust.isHttps(it) } == true
+                    // 10.4: an SFTP server: its host key is pinned by the first successful test.
+                    if (com.tufein.valkyr.util.SftpTarget.isSftp(ui.server)) {
+                        val pinned = ui.trustFingerprint.isNotEmpty()
+                        DavRow(
+                            icon = if (pinned) R.drawable.ic_verified else R.drawable.ic_lock,
+                            title = stringResource(R.string.v104_hostkey),
+                            hint = if (pinned) stringResource(R.string.v104_hostkey_pinned, CertTrust.format(ui.trustFingerprint).take(23) + "…") else stringResource(R.string.v104_hostkey_unpinned),
+                            onClick = { if (pinned) viewModel.forgetTrust() }
+                        ) {
+                            if (pinned) ActionPill(stringResource(R.string.dav_cert_forget), { viewModel.forgetTrust() }, icon = R.drawable.ic_lock)
+                        }
+                    }
                     if (https && (tlsProblem || ui.trustFingerprint.isNotEmpty())) {
                         val pinned = ui.trustFingerprint.isNotEmpty()
                         DavRow(

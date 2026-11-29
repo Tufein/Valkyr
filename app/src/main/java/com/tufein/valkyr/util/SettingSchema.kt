@@ -26,7 +26,7 @@ object SettingSchema {
         """)
         keys("s", """
             accent_color active_profile auto_backup_dir bios_dir dav_device_id dav_device_name dav_last_backup_error
-            dav_last_backup_name dav_last_shared_error dav_last_sync_error dav_last_test_error dav_last_test_key dav_passphrase mirror_copy_name mirror_error mirror_folder mirror_password mirror_url mirror_user
+            dav_last_backup_name dav_last_shared_error dav_last_sync_error dav_last_test_error dav_last_test_key dav_passphrase mirror_trust mirror_copy_name mirror_error mirror_folder mirror_password mirror_url mirror_user
             debrid_provider download_directory esde_directory gamepad_layout iisu_directory library_views offline_collections_last
             profile_pin_hash profiles ra_api_key ra_user realdebrid_api_key recent_searches retroarch_thumbnails_dir romm_token
             romm_trust_fingerprint romm_url save_sync_emulator_folders save_sync_saves_dir save_sync_states_dir search_all_recent

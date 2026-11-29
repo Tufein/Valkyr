@@ -21,6 +21,8 @@ object WebDavPaths {
     fun normalizeServer(input: String): String? {
         // 8.2: an S3 bucket (s3://host/bucket) is addressed path-style over http(s), like any other server here.
         if (S3Target.isS3(input)) return S3Target.parse(input)?.baseUrl
+        // 10.4: an SFTP server (sftp://host/path) keeps its own scheme; its calls go through the SFTP client, not http.
+        if (SftpTarget.isSftp(input)) return SftpTarget.parse(input)?.baseUrl
         var s = input.trim()
         if (s.isEmpty() || s.any { it.isWhitespace() && it != ' ' }) return null
         if (!s.contains("://")) s = "https://$s"
@@ -58,7 +60,7 @@ object WebDavPaths {
      */
     fun isCleartextRisk(server: String): Boolean {
         val url = normalizeServer(stripCredentials(server)) ?: return false
-        if (isHttps(url)) return false
+        if (isHttps(url) || SftpTarget.isSftp(url)) return false
         val host = hostOf(url).removeSurrounding("[", "]")
         if (host.isEmpty()) return false
         if (host == "localhost" || host.endsWith(".local") || host.endsWith(".lan") || host.endsWith(".home.arpa") || !host.contains('.') && !host.contains(':')) return false

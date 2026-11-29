@@ -79,6 +79,21 @@ object CloudBackupEngine {
     }
 
     /**
+     * 10.4: the connection to a file share (SFTP): the app's folder is created below the address the user typed (which
+     * must exist) and the connection is proven by writing, reading back and deleting one small file there.
+     */
+    fun connectFs(store: DavStore, baseUrl: String, folder: String): Connection {
+        val root = WebDavPaths.folderUrl(baseUrl, folder) ?: throw DavException(DavProblem.BAD_URL)
+        val created = store.ensureCollection(root, baseUrl)
+        val probe = WebDavPaths.child(root, PROBE_NAME)
+        store.put(probe, "ok".toByteArray(), "text/plain")
+        val back = store.get(probe, 64)
+        runCatching { store.delete(probe) }
+        if (back == null || !back.bytes.contentEquals("ok".toByteArray())) throw DavException(DavProblem.BAD_RESPONSE, 0, "the server did not return what was written")
+        return Connection(baseUrl, root, created)
+    }
+
+    /**
      * Sends [sealed] (a [BackupCrypto.seal]ed backup) as this device's backup of [now], checks the
      * server lists it with the right size, then deletes this device's backups beyond the newest
      * [keep] (others' are never touched; a failed delete is left for next time). The file is
