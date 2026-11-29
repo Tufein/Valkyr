@@ -31,6 +31,9 @@ class CloudMirrorService @Inject constructor(
     /** 10.0: the small synced documents also go to this cloud. */
     val syncDocs = settings.syncDocs
 
+    /** 10.3: the library sync (favourites, wishlist) also runs with this cloud. */
+    val syncLibrary = settings.syncLibrary
+
     /** Tests the login: finds the working address, prepares the folder and writes a test file. */
     suspend fun test(): Result<Unit> = withContext(Dispatchers.IO) {
         try {

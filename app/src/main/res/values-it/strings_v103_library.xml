@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.3: library sync with the second cloud -->
+<resources>
+    <string name="v103_mirror_library">Sincronizza anche preferiti e lista dei desideri qui</string>
+    <string name="v103_mirror_library_hint">La sincronizzazione della libreria funziona anche con questo cloud e ricorda ciò che ha visto lì. Una rimozione su un portatile arriva su entrambi i cloud. Troppe rimozioni insieme vengono trattenute finché non confermi.</string>
+</resources>

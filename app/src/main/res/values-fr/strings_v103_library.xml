@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.3: library sync with the second cloud -->
+<resources>
+    <string name="v103_mirror_library">Synchroniser aussi favoris et liste de souhaits ici</string>
+    <string name="v103_mirror_library_hint">La synchronisation de la bibliothèque tourne aussi avec ce cloud et retient ce qu\'elle y a vu. Un retrait sur une console arrive sur les deux clouds. Trop de retraits d\'un coup sont retenus jusqu\'à votre confirmation.</string>
+</resources>

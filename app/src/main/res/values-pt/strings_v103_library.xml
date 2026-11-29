@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.3: library sync with the second cloud -->
+<resources>
+    <string name="v103_mirror_library">Sincronizar também favoritos e lista de desejos aqui</string>
+    <string name="v103_mirror_library_hint">A sincronização da biblioteca também funciona com esta nuvem e lembra o que viu lá. Uma remoção em um portátil chega às duas nuvens. Remoções demais de uma vez ficam retidas até você confirmar.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.3: library sync with the second cloud -->
+<resources>
+    <string name="v103_mirror_library">Synchroniseer favorieten en verlanglijst hier ook</string>
+    <string name="v103_mirror_library_hint">De bibliotheeksync loopt ook met deze cloud en onthoudt wat ze daar zag. Een verwijdering op één handheld bereikt beide clouds. Te veel verwijderingen tegelijk worden vastgehouden tot jij bevestigt.</string>
+</resources>

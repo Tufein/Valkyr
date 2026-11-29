@@ -113,6 +113,7 @@ class DeviceSyncService @Inject constructor(
     private val lock = Mutex()
     private val baseFile = AtomicFile(File(context.filesDir, BASE_FILE))
     private val profileBaseFile = AtomicFile(File(context.filesDir, "sync_profiles_base.json"))
+    private val mirrorBaseFile = AtomicFile(File(context.filesDir, MIRROR_BASE_FILE))
 
     private val _running = MutableStateFlow(false)
     /** A sync is talking to the server right now. */
@@ -174,13 +175,19 @@ class DeviceSyncService @Inject constructor(
             val device = DeviceSyncEngine.Device(settings.deviceId(), settings.deviceName.first())
             syncDocuments(session)
             syncMirrorDocuments()
-            when (val outcome = engine.sync(device, allowMassRemoval, onlyIfLocalChanges)) {
+            val outcome = engine.sync(device, allowMassRemoval, onlyIfLocalChanges)
+            val mirrorHeld = if (outcome !is DeviceSyncEngine.Outcome.HeldBack) syncMirrorLibrary(device, allowMassRemoval, onlyIfLocalChanges) else 0
+            when (outcome) {
                 is DeviceSyncEngine.Outcome.Synced -> {
                     settings.recordSync(System.currentTimeMillis(), outcome.added, outcome.removed, outcome.sent)
                     Log.i(TAG, "Device sync: +${outcome.added} -${outcome.removed}${if (outcome.sent) ", sent" else ""}")
                     history.event("device_sync", "${outcome.added} / ${outcome.removed}")
                     actionLog.deviceSync(outcome.added, outcome.removed)
-                    Result.Synced(outcome.added, outcome.removed, outcome.sent)
+                    if (mirrorHeld > 0) {
+                        // The second cloud wants to remove an unusual amount: the same question as for the main one.
+                        settings.recordSyncHeldBack(mirrorHeld)
+                        Result.HeldBack(mirrorHeld)
+                    } else Result.Synced(outcome.added, outcome.removed, outcome.sent)
                 }
                 is DeviceSyncEngine.Outcome.HeldBack -> {
                     settings.recordSyncHeldBack(outcome.removals)
@@ -230,6 +237,37 @@ class DeviceSyncService @Inject constructor(
         } catch (e: Exception) {
             Log.w(TAG, "Second cloud documents skipped: ${e.javaClass.simpleName}")
         }
+    }
+
+    /**
+     * 10.3: the library sync with the second cloud, after the main one. It is the same engine with a base of
+     * its own (so what this device last saw on each cloud is remembered per cloud): a removal here reaches both
+     * clouds, a removal another handheld made reaches this one from whichever cloud it was sent to, and a cloud
+     * that has never been synced starts as a union and removes nothing. Too many removals at once come back as the
+     * same "held back" question as for the main cloud (the count is returned); a failure is logged and tried again
+     * next time and never fails the main sync.
+     */
+    private suspend fun syncMirrorLibrary(device: DeviceSyncEngine.Device, allowMassRemoval: Boolean, onlyIfLocalChanges: Boolean): Int {
+        try {
+            if (!mirror.syncLibrary.first()) return 0
+            val config = mirror.config.first()
+            if (!config.isConfigured) return 0
+            val session = mirror.open(config)
+            val engine = DeviceSyncEngine(session.store, session.serverUrl, session.rootUrl, mirrorLocal, account = DeviceSyncEngine.accountKey(config.user))
+            when (val outcome = engine.sync(device, allowMassRemoval, onlyIfLocalChanges)) {
+                is DeviceSyncEngine.Outcome.Synced -> Log.i(TAG, "Second cloud library sync: +${outcome.added} -${outcome.removed}${if (outcome.sent) ", sent" else ""}")
+                is DeviceSyncEngine.Outcome.HeldBack -> {
+                    Log.i(TAG, "Second cloud library sync held back: ${outcome.removals} removals")
+                    return outcome.removals
+                }
+                DeviceSyncEngine.Outcome.NothingToSend -> Unit
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Second cloud library sync skipped: ${e.javaClass.simpleName}")
+        }
+        return 0
     }
 
     /** 10.0: profiles (what each hides) between handhelds, matched by name. The PIN and the active profile never travel. */
@@ -365,6 +403,16 @@ class DeviceSyncService @Inject constructor(
         override suspend fun writeBase(base: DeviceSyncJson.Base) = withContext(Dispatchers.IO) { writeBaseFile(base) }
     }
 
+    /** 10.3: this device's library for the second cloud: the same library and the same changes, a base of its own. */
+    private val mirrorLocal = object : DeviceSyncEngine.Local {
+        override suspend fun snapshot(): SyncLibrary = readLibrary()
+        override suspend fun apply(diff: DeviceSyncMerge.Diff) = applyDiff(diff)
+        override suspend fun readBase(): DeviceSyncJson.Base? = withContext(Dispatchers.IO) {
+            runCatching { DeviceSyncJson.readBase(mirrorBaseFile.readFully().toString(Charsets.UTF_8)) }.getOrNull()
+        }
+        override suspend fun writeBase(base: DeviceSyncJson.Base) = withContext(Dispatchers.IO) { writeBaseFile(base, mirrorBaseFile) }
+    }
+
     /** The synced part of the library as it is in the database now. */
     private suspend fun readLibrary(): SyncLibrary {
         val favourites = HashMap<String, Long>()
@@ -453,13 +501,13 @@ class DeviceSyncService @Inject constructor(
         items.mapNotNull { (key, at) -> DeviceSyncMerge.splitItemKey(key)?.let { (console, file) -> CollectionItemEntity(collectionId, console, file, at) } }
 
     /** Written through a temporary file and renamed, so a crash half-way keeps the previous base. */
-    private fun writeBaseFile(base: DeviceSyncJson.Base) {
-        val out = baseFile.startWrite()
+    private fun writeBaseFile(base: DeviceSyncJson.Base, file: AtomicFile = baseFile) {
+        val out = file.startWrite()
         try {
             out.write(DeviceSyncJson.writeBase(base).toByteArray(Charsets.UTF_8))
-            baseFile.finishWrite(out)
+            file.finishWrite(out)
         } catch (e: Exception) {
-            baseFile.failWrite(out)
+            file.failWrite(out)
             throw e
         }
     }
@@ -503,6 +551,7 @@ class DeviceSyncService @Inject constructor(
     companion object {
         private const val TAG = "DeviceSync"
         const val BASE_FILE = "device_sync_base.json"
+        const val MIRROR_BASE_FILE = "device_sync_base_mirror.json"
         /** App starts closer together than this do not sync again. */
         const val START_INTERVAL_MS = 10L * 60_000
         /** Quiet time after the last local change before it is sent. */

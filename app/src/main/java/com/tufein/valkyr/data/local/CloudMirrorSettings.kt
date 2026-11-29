@@ -43,6 +43,7 @@ class CloudMirrorSettings @Inject constructor(@param:ApplicationContext private 
         val TEST_AT = longPreferencesKey("mirror_test_at")
         val ERROR = stringPreferencesKey("mirror_error")
         val SYNC_DOCS = booleanPreferencesKey("mirror_sync_docs")
+        val SYNC_LIBRARY = booleanPreferencesKey("mirror_sync_library")
     }
 
     private val store get() = context.mirrorStore
@@ -64,6 +65,11 @@ class CloudMirrorSettings @Inject constructor(@param:ApplicationContext private 
     val syncDocs: Flow<Boolean> = store.data.map { it[Keys.SYNC_DOCS] ?: false }.distinctUntilChanged()
 
     suspend fun setSyncDocs(value: Boolean) = store.edit { it[Keys.SYNC_DOCS] = value }
+
+    /** 10.3: whether the library sync (favourites and wishlist) also runs with this cloud, with a base of its own. Off until chosen. */
+    val syncLibrary: Flow<Boolean> = store.data.map { it[Keys.SYNC_LIBRARY] ?: false }.distinctUntilChanged()
+
+    suspend fun setSyncLibrary(value: Boolean) = store.edit { it[Keys.SYNC_LIBRARY] = value }
 
     /** Changing the address or login makes the earlier result meaningless. */
     private fun androidx.datastore.preferences.core.MutablePreferences.forgetResult() {

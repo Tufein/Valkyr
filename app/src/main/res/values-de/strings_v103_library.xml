@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.3: library sync with the second cloud -->
+<resources>
+    <string name="v103_mirror_library">Favoriten und Wunschliste hier ebenfalls synchronisieren</string>
+    <string name="v103_mirror_library_hint">Der Bibliotheksabgleich läuft auch mit dieser Cloud und merkt sich, was er dort sah. Eine Entfernung auf einem Handheld erreicht beide Clouds. Zu viele Entfernungen auf einmal werden zurückgehalten, bis du bestätigst.</string>
+</resources>

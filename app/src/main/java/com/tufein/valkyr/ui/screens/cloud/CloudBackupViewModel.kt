@@ -66,7 +66,8 @@ data class MirrorUi(
     val hasPassword: Boolean = false,
     val folder: String = "",
     val records: com.tufein.valkyr.data.local.MirrorRecords = com.tufein.valkyr.data.local.MirrorRecords(),
-    val syncDocs: Boolean = false
+    val syncDocs: Boolean = false,
+    val syncLibrary: Boolean = false
 ) {
     val configured: Boolean get() = server.isNotBlank()
 }
@@ -135,8 +136,8 @@ class CloudBackupViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CloudBackupUi())
 
-    val mirror: StateFlow<MirrorUi> = combine(mirrorService.config, mirrorService.records, mirrorService.syncDocs) { c, r, docs ->
-        MirrorUi(c.server, c.user, c.password.isNotEmpty(), c.folder, r, docs)
+    val mirror: StateFlow<MirrorUi> = combine(mirrorService.config, mirrorService.records, mirrorService.syncDocs, mirrorService.syncLibrary) { c, r, docs, library ->
+        MirrorUi(c.server, c.user, c.password.isNotEmpty(), c.folder, r, docs, library)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MirrorUi())
 
     private val _mirrorSelected = MutableStateFlow(false)
@@ -158,6 +159,7 @@ class CloudBackupViewModel @Inject constructor(
     fun setMirrorPassword(value: String) = viewModelScope.launch { mirrorSettings.setPassword(value) }
     fun setMirrorFolder(value: String) = viewModelScope.launch { mirrorSettings.setFolder(value) }
     fun setMirrorSyncDocs(value: Boolean) = viewModelScope.launch { mirrorSettings.setSyncDocs(value) }
+    fun setMirrorSyncLibrary(value: Boolean) = viewModelScope.launch { mirrorSettings.setSyncLibrary(value) }
     fun clearMirror() = viewModelScope.launch {
         mirrorSettings.clear()
         if (_mirrorSelected.value) { _mirrorSelected.value = false; _list.value = DavListState.Idle }

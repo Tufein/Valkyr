@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.3: library sync with the second cloud -->
+<resources>
+    <string name="v103_mirror_library">Sincronizar también favoritos y lista de deseos aquí</string>
+    <string name="v103_mirror_library_hint">La sincronización de la biblioteca también corre con esta nube y recuerda lo que vio allí. Quitar algo en una consola llega a ambas nubes. Demasiadas eliminaciones a la vez se retienen hasta que confirmes.</string>
+</resources>

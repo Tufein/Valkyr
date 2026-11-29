@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.3: library sync with the second cloud -->
+<resources>
+    <string name="v103_mirror_library">Sync favourites and wishlist here too</string>
+    <string name="v103_mirror_library_hint">The library sync also runs with this cloud and remembers what it saw there. A removal on one handheld reaches both clouds. Too many removals at once are held back until you confirm.</string>
+</resources>

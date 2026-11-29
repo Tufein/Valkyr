@@ -135,6 +135,12 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
                 onClick = { viewModel.setMirrorSyncDocs(!ui.syncDocs) }
             ) { DavSwitch(ui.syncDocs) { viewModel.setMirrorSyncDocs(it) } }
             DavRow(
+                icon = R.drawable.ic_sync,
+                title = stringResource(R.string.v103_mirror_library),
+                hint = stringResource(R.string.v103_mirror_library_hint),
+                onClick = { viewModel.setMirrorSyncLibrary(!ui.syncLibrary) }
+            ) { DavSwitch(ui.syncLibrary) { viewModel.setMirrorSyncLibrary(it) } }
+            DavRow(
                 icon = R.drawable.ic_cloud_off,
                 title = stringResource(R.string.v95_mirror_stop),
                 hint = stringResource(R.string.v95_mirror_stop_hint),
