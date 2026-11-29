@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.1: play-time reminder -->
+<resources>
+    <string name="v101_setting">Spielzeit-Erinnerung</string>
+    <string name="v101_setting_hint">Eine sanfte Benachrichtigung pro Tag, wenn du so lange gespielt hast. Nichts wird gestoppt oder gesperrt.</string>
+    <string name="v101_kw">Spielzeit, Pause, Erinnerung, Gesundheit, Limit</string>
+    <string name="v101_off">Aus</string>
+    <string name="v101_play_time">%1$d Std. %2$02d Min.</string>
+    <string name="v101_minutes_only">%1$d Min.</string>
+    <string name="v101_reminder_title">Zeit für eine Pause?</string>
+    <string name="v101_reminder_text">Du hast heute %1$s gespielt.</string>
+    <string name="v101_channel_play">Spielzeit-Erinnerung</string>
+    <string name="v101_channel_play_desc">Meldet, wenn du so lange gespielt hast wie gewählt</string>
+</resources>

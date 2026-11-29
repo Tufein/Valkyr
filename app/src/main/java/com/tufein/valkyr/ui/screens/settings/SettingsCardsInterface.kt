@@ -317,6 +317,29 @@ internal fun SettingsEnv.libraryCardRows(): List<SettingsRow> = listOf(
             onClick = { vm.removeAll() }
         ) { NavChevron() }
     },
+    SettingsRow(key = SettingKeys.PLAY_REMINDER) {
+        val vm: PlayReminderViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+        val minutes by vm.minutes.collectAsStateWithLifecycle()
+        fun step(delta: Int) {
+            vm.step(delta)
+            // Android 13+ asks before the reminder may be shown.
+            if (delta > 0 && minutes == 0) askNotificationPermission()
+        }
+        SettingRow(
+            icon = R.drawable.ic_timer,
+            title = stringResource(R.string.v101_setting),
+            hint = stringResource(R.string.v101_setting_hint),
+            onClick = { step(1) },
+            onAdjust = { step(it) }
+        ) {
+            SettingsStepper(
+                if (minutes <= 0) stringResource(R.string.v101_off)
+                else if (minutes < 60) stringResource(R.string.v101_minutes_only, minutes)
+                else stringResource(R.string.v101_play_time, minutes / 60, minutes % 60),
+                onDecrement = { step(-1) }, onIncrement = { step(1) }
+            )
+        }
+    },
     SettingsRow(key = SettingKeys.PROFILES) {
         SettingRow(
             icon = R.drawable.ic_account,

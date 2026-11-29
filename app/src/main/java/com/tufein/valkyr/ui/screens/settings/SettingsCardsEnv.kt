@@ -136,10 +136,14 @@ internal class SettingsEnv(
             autoBackupOn = appPrefs.autoBackup
         )
 
-    // Android 13+ asks before the weekly digest may be shown.
+    // Android 13+ asks before the weekly digest (or the play-time reminder) may be shown.
     fun setDigest(on: Boolean) {
         extra.setDigest(context, on)
-        if (on && Build.VERSION.SDK_INT >= 33 &&
+        if (on) askNotificationPermission()
+    }
+
+    fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) launchers.digestPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
     }

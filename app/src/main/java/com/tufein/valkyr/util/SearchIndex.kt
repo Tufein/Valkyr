@@ -108,6 +108,7 @@ object SettingKeys {
     const val AUTOSCAN_CHARGING = "autoscan_charging"
     const val AUTOSCAN_NIGHT = "autoscan_night"
     const val PROFILES = "profiles"
+    const val PLAY_REMINDER = "play_reminder"
     const val RECENT_MENU = "recent_menu"
     const val CLOUD = "cloud"
     const val ROMM = "romm"
@@ -193,6 +194,7 @@ object SearchIndex {
             setting(SettingKeys.MIN_FREE, R.string.settings_min_free, R.string.settings_min_free_hint, R.drawable.ic_storage, R.string.find8_kw_space),
             setting(SettingKeys.MANUALS_SOURCES, R.string.man77_setting_sources, R.string.man77_setting_sources_hint, R.drawable.ic_cloud_sync, R.string.man60_kw),
             setting(SettingKeys.MANUALS_WITH_GAME, R.string.man60_setting_with_game, R.string.man60_setting_with_game_hint, R.drawable.ic_description, R.string.man60_kw),
+            setting(SettingKeys.PLAY_REMINDER, R.string.v101_setting, R.string.v101_setting_hint, R.drawable.ic_timer, R.string.v101_kw),
             setting(SettingKeys.MANUALS_CAP, R.string.man60_setting_cap, R.string.man60_setting_cap_hint, R.drawable.ic_storage, R.string.man60_kw),
 
             setting(SettingKeys.CONCURRENT, R.string.settings_concurrent_label, null, R.drawable.ic_downloading, R.string.find8_kw_concurrent),

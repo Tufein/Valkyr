@@ -116,6 +116,10 @@ class DogmatixApplication : Application(), ImageLoaderFactory {
     @Inject
     lateinit var weeklyDigestScheduler: dagger.Lazy<WeeklyDigestScheduler>
 
+    /** Injected so the play-time reminder follows running games from the start. */
+    @Inject
+    lateinit var playReminderService: dagger.Lazy<com.tufein.valkyr.data.service.PlayReminderService>
+
     /** Injected so the smart storage job follows its setting from the start. */
     @Inject
     lateinit var smartStorageScheduler: dagger.Lazy<SmartStorageScheduler>
@@ -228,6 +232,7 @@ class DogmatixApplication : Application(), ImageLoaderFactory {
                     offlineCollectionsService.get()
                     retroArchPlaylistsAutoRefresh.get()
                     weeklyDigestScheduler.get()
+                    playReminderService.get()
                     smartStorageScheduler.get()
                     widgetUpdater.get()
                     autoBackupScheduler.get()
@@ -267,6 +272,11 @@ class DogmatixApplication : Application(), ImageLoaderFactory {
             }
         )
         manager.createNotificationChannel(
+            NotificationChannel(PLAY_REMINDER_CHANNEL_ID, getString(R.string.v101_channel_play), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = getString(R.string.v101_channel_play_desc)
+            }
+        )
+        manager.createNotificationChannel(
             NotificationChannel(WISHLIST_CHANNEL_ID, getString(R.string.notification_channel_wishlist), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = getString(R.string.notification_channel_wishlist_desc)
             }
@@ -294,5 +304,6 @@ class DogmatixApplication : Application(), ImageLoaderFactory {
         const val SYNC_CHANNEL_ID = "sync_channel"
         const val WISHLIST_CHANNEL_ID = "wishlist_channel"
         const val SCAN_CHANNEL_ID = "scan_channel"
+        const val PLAY_REMINDER_CHANNEL_ID = "play_reminder_channel"
     }
 }

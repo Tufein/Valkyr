@@ -51,6 +51,10 @@ class PlaySessionService @Inject constructor(
     /** The session waiting for the app to return. In memory only across a process restart. */
     private var active: PlaySessions.Session? = null
 
+    /** 10.1: when the open session started (null when none runs); the play-time reminder follows it. */
+    private val _activeStart = MutableStateFlow<Long?>(null)
+    val activeStart: StateFlow<Long?> = _activeStart.asStateFlow()
+
     /** 10.0: what the open session was started with (emulator, core and version), for the quick-stop card. */
     private var activeWith: String? = null
 
@@ -87,6 +91,7 @@ class PlaySessionService @Inject constructor(
                 val session = PlaySessions.Session("$consoleId|$fileName", id, System.currentTimeMillis(), 0L)
                 active = session
                 activeWith = startedWith
+                _activeStart.value = session.startMs
                 write(id, PlaySessions.merge(read(id), listOf(session)).let(PlaySessions::trim))
             }
         }
@@ -99,6 +104,7 @@ class PlaySessionService @Inject constructor(
                 val open = active ?: return@withLock
                 val closed = PlaySessions.close(open, System.currentTimeMillis())
                 active = null
+                _activeStart.value = null
                 if (PlaySessions.quickStop(closed)) {
                     // It did not run: no play time is recorded, and the game page says what to check.
                     write(open.profileId, read(open.profileId).filterNot { it == open })
@@ -117,6 +123,7 @@ class PlaySessionService @Inject constructor(
             lock.withLock {
                 val open = active ?: return@withLock
                 active = null
+                _activeStart.value = null
                 write(open.profileId, read(open.profileId).filterNot { it == open })
             }
         }
@@ -129,6 +136,9 @@ class PlaySessionService @Inject constructor(
             PlaySessions.totals(read(id), "$consoleId|$fileName", id)
         }
     }
+
+    /** 10.1: the active profile, for the play-time reminder. */
+    suspend fun currentProfileId(): String = profiles.currentIdNow()
 
     /** Total time for the active profile, used by the recap. */
     suspend fun totalTime(): Long = withContext(Dispatchers.IO) {
