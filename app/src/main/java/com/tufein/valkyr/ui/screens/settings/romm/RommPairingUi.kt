@@ -133,6 +133,7 @@ fun remoteInstallRows(viewModel: RommPairingViewModel): List<@Composable () -> U
             SettingRow(
                 icon = R.drawable.ic_cloud_download,
                 title = stringResource(R.string.romm55_remote_title),
+                about = stringResource(R.string.v106_about_romm_remote),
                 hint = hint,
                 hintColor = if (ui.enabled && ui.problem != null) MaterialTheme.colorScheme.error else null,
                 onClick = { viewModel.setRemoteEnabled(!ui.enabled) },

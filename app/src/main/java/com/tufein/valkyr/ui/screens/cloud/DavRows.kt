@@ -90,6 +90,7 @@ internal fun DavRow(
     modifier: Modifier = Modifier,
     hint: String? = null,
     hintColor: Color = Color.Unspecified,
+    about: String? = null,
     onAdjust: ((Int) -> Unit)? = null,
     trailing: @Composable () -> Unit = {}
 ) {
@@ -125,6 +126,15 @@ internal fun DavRow(
                     hint,
                     style = MaterialTheme.typography.bodySmall,
                     color = if (hintColor == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else hintColor,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            // 10.6: what the option does, in one plain sentence, whatever the hint says about its state.
+            if (!about.isNullOrEmpty()) {
+                Text(
+                    about,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }

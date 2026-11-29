@@ -176,6 +176,7 @@ fun VersionPreferenceScreen(viewModel: VersionPreferenceViewModel = hiltViewMode
                     fun shift(delta: Int) = viewModel.edit { it.copy(sizeTieBreak = sizes[(sizes.indexOf(it.sizeTieBreak) + delta + sizes.size) % sizes.size]) }
                     SettingRow(
                         title = stringResource(R.string.compare24_rule_size), hint = null, icon = R.drawable.ic_sort,
+                        about = stringResource(R.string.v106_about_size_rule),
                         onClick = { shift(1) }, onAdjust = { shift(it) }
                     ) {
                         SettingsStepper(

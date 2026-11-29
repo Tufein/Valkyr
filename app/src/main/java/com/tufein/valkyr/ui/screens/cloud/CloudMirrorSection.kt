@@ -79,6 +79,7 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
         DavRow(
             icon = R.drawable.ic_link,
             title = stringResource(R.string.dav_server),
+            about = stringResource(R.string.v106_about_dav_server),
             hint = ui.server.ifBlank { notSet },
             onClick = { editor = MirrorEditor.SERVER }
         ) { ActionPill(change, { editor = MirrorEditor.SERVER }) }
@@ -88,18 +89,21 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
         DavRow(
             icon = R.drawable.ic_account,
             title = stringResource(R.string.dav_user),
+            about = stringResource(R.string.v106_about_dav_user),
             hint = ui.user.ifBlank { notSet },
             onClick = { editor = MirrorEditor.USER }
         ) { ActionPill(change, { editor = MirrorEditor.USER }) }
         DavRow(
             icon = R.drawable.ic_key,
             title = stringResource(R.string.dav_password),
+            about = stringResource(R.string.v106_about_dav_password),
             hint = if (ui.hasPassword) "••••••••" else notSet,
             onClick = { editor = MirrorEditor.PASSWORD }
         ) { ActionPill(change, { editor = MirrorEditor.PASSWORD }) }
         DavRow(
             icon = R.drawable.ic_folder,
             title = stringResource(R.string.dav_folder),
+            about = stringResource(R.string.v106_about_dav_folder),
             hint = ui.folder.ifBlank { WebDavPaths.DEFAULT_FOLDER },
             onClick = { editor = MirrorEditor.FOLDER }
         ) { ActionPill(change, { editor = MirrorEditor.FOLDER }) }
@@ -116,6 +120,7 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
         DavRow(
             icon = R.drawable.ic_network_check,
             title = stringResource(R.string.dav_test),
+            about = stringResource(R.string.v106_about_dav_test),
             hint = hint,
             hintColor = if (failed && !testing) errorColor else Color.Unspecified,
             onClick = { if (ui.configured && !testing) viewModel.testMirror(context) }

@@ -53,6 +53,7 @@ internal fun SettingsEnv.lookCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_dark_mode,
             title = stringResource(R.string.settings_theme),
+            about = stringResource(R.string.v106_about_theme),
             hint = stringResource(R.string.settings_theme_hint),
             onClick = { cycleTheme(1) },
             onAdjust = { cycleTheme(it) }
@@ -67,6 +68,7 @@ internal fun SettingsEnv.lookCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_language,
             title = stringResource(R.string.settings_language),
+            about = stringResource(R.string.v106_about_language),
             hint = stringResource(R.string.settings_language_hint),
             onClick = { cycleLanguage(1) },
             onAdjust = { cycleLanguage(it) }
@@ -248,6 +250,7 @@ internal fun SettingsEnv.libraryCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_translate,
             title = stringResource(R.string.settings43_favorite_languages),
+            about = stringResource(R.string.v106_about_fav_languages),
             hint = ui.favoriteLanguages.sorted().joinToString(" · ")
                 .ifBlank { stringResource(R.string.settings_favorite_languages_hint) },
             onClick = { dialogs.showLanguagesDialog = true }
@@ -344,6 +347,7 @@ internal fun SettingsEnv.libraryCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_account,
             title = stringResource(R.string.settings_profiles),
+            about = stringResource(R.string.v106_about_profiles),
             hint = activeProfileName?.let { stringResource(R.string.settings_profiles_active, it) } ?: stringResource(R.string.settings_profiles_hint),
             onClick = { navController.navigate(NavRoutes.Profiles.route) },
         ) { NavChevron() }

@@ -144,6 +144,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_link,
                 title = stringResource(R.string.romm_server_url),
+                about = stringResource(R.string.v106_about_romm_url),
                 hint = ui.url.ifBlank { stringResource(R.string.settings_not_set) },
                 onClick = { showUrlDialog = true },
             ) {
@@ -154,6 +155,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_key,
                 title = stringResource(R.string.romm_token),
+                about = stringResource(R.string.v106_about_romm_token),
                 hint = maskedSecret(ui.token),
                 onClick = { showTokenDialog = true },
             ) {
@@ -165,6 +167,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_network_check,
                 title = stringResource(R.string.romm_test_connection),
+                about = stringResource(R.string.v106_about_romm_test),
                 hint = if (platforms.isEmpty()) stringResource(R.string.romm_platforms_none) else stringResource(R.string.romm_platforms_count, platforms.size),
                 onClick = { viewModel.loadPlatforms(context, announce = true) },
             ) {
@@ -200,6 +203,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = if (pinned) R.drawable.ic_verified else R.drawable.ic_lock,
                 title = stringResource(R.string.romm_cert),
+                about = stringResource(R.string.v106_about_dav_cert),
                 hint = if (pinned) stringResource(R.string.romm_cert_trusted_hint, CertTrust.format(ui.trustFingerprint).take(23) + "…") else stringResource(R.string.romm_cert_hint),
                 onClick = { if (pinned) viewModel.forgetTrust(context) else viewModel.checkCertificate(context, ui.url) },
             ) {
@@ -229,6 +233,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_library,
                 title = stringResource(R.string.romm_marks),
+                about = stringResource(R.string.v106_about_romm_marks),
                 hint = hint,
                 onClick = viewModel::refreshMarks,
                 hintColor = if (libraryState.error != null) MaterialTheme.colorScheme.error else null
@@ -244,6 +249,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_star,
                 title = stringResource(R.string.romm5_fav_two_way),
+                about = stringResource(R.string.v106_about_romm_favs),
                 hint = rommFavouritesHint(favOn, favState),
                 onClick = { fav.setEnabled(!favOn) },
                 onAdjust = { fav.setEnabled(it > 0) },
@@ -262,6 +268,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_image,
                 title = stringResource(R.string.romm_covers),
+                about = stringResource(R.string.v106_about_romm_covers),
                 hint = hint,
                 onClick = viewModel::startCovers,
                 below = if (coverState.running && coverState.total > 0) {
@@ -304,6 +311,7 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_controller,
                 title = ConsoleFormatter.getConsoleDisplayName(console.id),
+                about = stringResource(R.string.v106_about_romm_console),
                 hint = null,
                 onClick = { if (mappedId == null && suggestion != null) viewModel.setPlatform(context, console.id, suggestion.id) else step(1) },
                 onAdjust = ::step,

@@ -76,6 +76,7 @@ fun TorrentTrackersScreen(viewModel: TorrentTrackersViewModel = hiltViewModel())
                 SettingRow(
                     icon = R.drawable.ic_add,
                     title = stringResource(R.string.src91_add),
+                    about = stringResource(R.string.v106_about_tracker_add),
                     hint = stringResource(R.string.src91_add_hint),
                     onClick = { invalid = false; adding = true },
                     modifier = Modifier.focusRequester(firstRow)
@@ -86,6 +87,7 @@ fun TorrentTrackersScreen(viewModel: TorrentTrackersViewModel = hiltViewModel())
                 SettingRow(
                     icon = R.drawable.ic_hub,
                     title = entry.url,
+                    about = stringResource(R.string.v106_about_tracker_entry),
                     hint = if (entry.enabled) stringResource(R.string.src91_on) else stringResource(R.string.src91_off),
                     onClick = { viewModel.setEnabled(entry.url, !entry.enabled) },
                     below = {

@@ -210,6 +210,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_link,
                         title = stringResource(R.string.dav_server),
+                        about = stringResource(R.string.v106_about_dav_server),
                         hint = ui.server.ifBlank { notSet },
                         onClick = { editor = DavEditor.SERVER },
                         modifier = Modifier.focusRequester(firstFocus)
@@ -221,18 +222,21 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_account,
                         title = stringResource(R.string.dav_user),
+                        about = stringResource(R.string.v106_about_dav_user),
                         hint = ui.user.ifBlank { notSet },
                         onClick = { editor = DavEditor.USER }
                     ) { ActionPill(change, { editor = DavEditor.USER }) }
                     DavRow(
                         icon = R.drawable.ic_key,
                         title = stringResource(R.string.dav_password),
+                        about = stringResource(R.string.v106_about_dav_password),
                         hint = if (ui.hasPassword) PASSWORD_DOTS else notSet,
                         onClick = { editor = DavEditor.PASSWORD }
                     ) { ActionPill(change, { editor = DavEditor.PASSWORD }) }
                     DavRow(
                         icon = R.drawable.ic_folder,
                         title = stringResource(R.string.dav_folder),
+                        about = stringResource(R.string.v106_about_dav_folder),
                         hint = ui.folder,
                         onClick = { editor = DavEditor.FOLDER }
                     ) { ActionPill(change, { editor = DavEditor.FOLDER }) }
@@ -248,6 +252,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_network_check,
                         title = stringResource(R.string.dav_test),
+                        about = stringResource(R.string.v106_about_dav_test),
                         hint = testHint,
                         hintColor = if (failed && !testing) errorColor else Color.Unspecified,
                         onClick = { if (configured && !testing) viewModel.testConnection(context) }
@@ -280,6 +285,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                         DavRow(
                             icon = if (pinned) R.drawable.ic_verified else R.drawable.ic_lock,
                             title = stringResource(R.string.dav_cert),
+                            about = stringResource(R.string.v106_about_dav_cert),
                             hint = if (pinned) stringResource(R.string.dav_cert_trusted_hint, CertTrust.format(ui.trustFingerprint).take(23) + "…") else stringResource(R.string.dav_cert_hint),
                             onClick = { if (pinned) viewModel.forgetTrust() else viewModel.checkCertificate(context) }
                         ) {
@@ -299,6 +305,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_lock,
                         title = stringResource(R.string.dav_passphrase),
+                        about = stringResource(R.string.v106_about_dav_passphrase),
                         hint = stringResource(if (ui.hasPassphrase) R.string.dav_passphrase_set else R.string.dav_passphrase_unset),
                         onClick = { editor = DavEditor.PASSPHRASE }
                     ) { ActionPill(stringResource(if (ui.hasPassphrase) R.string.settings_change else R.string.dav_set), { editor = DavEditor.PASSPHRASE }) }
@@ -336,6 +343,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_cloud_upload,
                         title = stringResource(R.string.dav_backup_now),
+                        about = stringResource(R.string.v106_about_dav_backup_now),
                         hint = if (!configured) stringResource(R.string.dav_test_needs_server) else if (!ui.hasPassphrase) stringResource(R.string.dav_err_no_passphrase) else backupHint,
                         hintColor = if (backupFailed && !backingUp && configured && ui.hasPassphrase) errorColor else Color.Unspecified,
                         onClick = { if (canBackUp) viewModel.backupNow(context) }
@@ -372,6 +380,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                         DavRow(
                             icon = R.drawable.ic_cloud_download,
                             title = stringResource(R.string.v95_source_title),
+                            about = stringResource(R.string.v106_about_dav_source),
                             onClick = { viewModel.selectSource(!mirrorSelected) }
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -449,6 +458,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_smartphone,
                         title = stringResource(R.string.dav_device_name),
+                        about = stringResource(R.string.v106_about_dav_device_name),
                         hint = ui.deviceName.ifBlank { notSet },
                         onClick = { editor = DavEditor.DEVICE_NAME }
                     ) { ActionPill(change, { editor = DavEditor.DEVICE_NAME }) }
@@ -472,6 +482,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_cloud_sync,
                         title = stringResource(R.string.dav_sync_now),
+                        about = stringResource(R.string.v106_about_dav_sync_now),
                         hint = if (!configured) stringResource(R.string.dav_test_needs_server) else syncHint,
                         hintColor = if (syncFailed && !syncing && configured) errorColor else Color.Unspecified,
                         onClick = { if (configured && !syncing) viewModel.syncNow(context) }
@@ -501,12 +512,14 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_share,
                         title = stringResource(R.string.sync6_shared_list),
+                        about = stringResource(R.string.v106_about_shared_list),
                         hint = ui.sharedList.ifBlank { stringResource(R.string.sync6_shared_off) },
                         onClick = { editor = DavEditor.SHARED_LIST }
                     ) { ActionPill(change, { editor = DavEditor.SHARED_LIST }) }
                     DavRow(
                         icon = R.drawable.ic_account,
                         title = stringResource(R.string.sync6_shared_name),
+                        about = stringResource(R.string.v106_about_shared_name),
                         hint = ui.sharedName.ifBlank { ui.deviceName.ifBlank { notSet } },
                         onClick = { editor = DavEditor.SHARED_NAME }
                     ) { ActionPill(change, { editor = DavEditor.SHARED_NAME }) }
@@ -526,6 +539,7 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     DavRow(
                         icon = R.drawable.ic_cloud_sync,
                         title = stringResource(R.string.sync6_shared_now),
+                        about = stringResource(R.string.v106_about_shared_now),
                         hint = sharedHint,
                         hintColor = if (sharedFailed && !sharedSyncing && sharedOn) errorColor else Color.Unspecified,
                         onClick = { if (sharedOn && !sharedSyncing) viewModel.syncShared(context) }

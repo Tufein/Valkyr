@@ -119,6 +119,7 @@ internal fun SettingsEnv.cloudCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_server,
             title = stringResource(R.string.settings_romm),
+            about = stringResource(R.string.v106_about_romm),
             hint = if (!ui.rommEnabled) stringResource(R.string.fix54_romm_off_pill) else ui.rommUrl.ifBlank { stringResource(R.string.settings_romm_hint) },
             onClick = { navController.navigate(NavRoutes.Romm.route) },
         ) { NavChevron() }
@@ -165,6 +166,7 @@ internal fun SettingsEnv.backupCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_update,
             title = stringResource(R.string.settings_auto_backup),
+            about = stringResource(R.string.v106_about_auto_backup),
             hint = when {
                 appPrefs.autoBackup && appPrefs.autoBackupDir.isBlank() -> stringResource(R.string.settings_auto_backup_pick)
                 appPrefs.autoBackupLast > 0 -> stringResource(R.string.settings_auto_backup_last, DateUtils.formatDateTime(context, appPrefs.autoBackupLast, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH))
@@ -178,6 +180,7 @@ internal fun SettingsEnv.backupCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_folder,
             title = stringResource(R.string.settings_auto_backup_folder),
+            about = stringResource(R.string.v106_about_backup_folder),
             hint = readableFolder(appPrefs.autoBackupDir) ?: stringResource(R.string.settings_not_set),
             onClick = { backupDirLauncher.launch(null) },
         ) {
@@ -224,6 +227,7 @@ internal fun SettingsEnv.appCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_rocket,
             title = stringResource(R.string.settings_update_check),
+            about = stringResource(R.string.v106_about_update_check),
             hint = updateProgress?.let { stringResource(R.string.update_downloading, (it * 100).toInt()) } ?: stringResource(R.string.settings_update_check_hint),
             onClick = { extra.checkForUpdates(context) },
             below = if (updateProgress != null) {

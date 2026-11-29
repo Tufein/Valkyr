@@ -220,6 +220,7 @@ internal fun SettingsIconTile(icon: Int, modifier: Modifier = Modifier) {
  * would squeeze the title too much drops under the text instead.
  *
  * @param hintMaxLines cap on the lines of [hint]; 0 = no cap, the hint wraps in full.
+ * @param about one plain sentence on what the option does, under the [hint] (which may only show the current state).
  * @param below extra content under the hint (a progress bar, status pills).
  */
 @Composable
@@ -232,6 +233,7 @@ internal fun SettingRow(
     modifier: Modifier = Modifier,
     hintMaxLines: Int = 0,
     hintColor: Color? = null,
+    about: String? = null,
     below: (@Composable ColumnScope.() -> Unit)? = null,
     trailing: @Composable () -> Unit
 ) {
@@ -266,6 +268,15 @@ internal fun SettingRow(
                         color = hintColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = lines,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                // 10.6: what the option does, in one plain sentence, whatever the hint says about its state.
+                about?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }

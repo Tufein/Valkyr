@@ -103,6 +103,7 @@ internal fun folderModeRows(viewModel: FolderModeViewModel = hiltViewModel()): L
             SettingRow(
                 icon = R.drawable.ic_cloud_sync,
                 title = stringResource(R.string.exp60_sync_title),
+                about = stringResource(R.string.v106_about_folder_sync),
                 hint = hint,
                 onClick = { if (ready) viewModel.syncNow() },
             ) {

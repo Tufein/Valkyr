@@ -188,6 +188,7 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_save,
                 title = stringResource(R.string.save_sync_saves_folder),
+                about = stringResource(R.string.v106_about_saves_folder),
                 hint = folderLabel(ui.savesDir) ?: stringResource(R.string.save_sync_saves_folder_hint),
                 onClick = { savesPicker.launch(null) },
             ) { ActionPill(stringResource(R.string.settings_change), { savesPicker.launch(null) }, icon = R.drawable.ic_folder_open) }
@@ -196,6 +197,7 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_history,
                 title = stringResource(R.string.save_sync_states_folder),
+                about = stringResource(R.string.v106_about_states_folder),
                 hint = folderLabel(ui.statesDir) ?: stringResource(R.string.save_sync_states_folder_hint),
                 onClick = { statesPicker.launch(null) },
             ) { ActionPill(stringResource(R.string.settings_change), { statesPicker.launch(null) }, icon = R.drawable.ic_folder_open) }
@@ -289,6 +291,7 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
                 SettingRow(
                     icon = R.drawable.ic_timer,
                     title = stringResource(R.string.save_sync_bg_interval),
+                    about = stringResource(R.string.v106_about_bg_interval),
                     hint = null,
                     onClick = { adjustInterval(1) },
                     onAdjust = ::adjustInterval,
@@ -300,6 +303,7 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
                 SettingRow(
                     icon = R.drawable.ic_wifi,
                     title = stringResource(R.string.save_sync_bg_wifi), hint = null,
+                    about = stringResource(R.string.v106_about_bg_wifi),
                     onClick = { viewModel.setWifiOnly(context, !ui.wifiOnly) }, onAdjust = { viewModel.setWifiOnly(context, it > 0) },
                 ) { ThemedSwitch(ui.wifiOnly) { viewModel.setWifiOnly(context, it) } }
             }
@@ -307,6 +311,7 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
                 SettingRow(
                     icon = R.drawable.ic_charging,
                     title = stringResource(R.string.save_sync_bg_charging), hint = null,
+                    about = stringResource(R.string.v106_about_bg_charging),
                     onClick = { viewModel.setCharging(context, !ui.charging) }, onAdjust = { viewModel.setCharging(context, it > 0) },
                 ) { ThemedSwitch(ui.charging) { viewModel.setCharging(context, it) } }
             }
@@ -325,6 +330,7 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_cloud_sync,
                 title = stringResource(R.string.save_sync_now),
+                about = stringResource(R.string.v106_about_save_sync_now),
                 hint = hint,
                 onClick = { if (ready) viewModel.syncNow() },
                 hintColor = if (sync.error != null && !sync.running) MaterialTheme.colorScheme.error else null,

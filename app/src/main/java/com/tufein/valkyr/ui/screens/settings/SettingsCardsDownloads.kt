@@ -24,6 +24,7 @@ internal fun SettingsEnv.sourcesCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_sync,
             title = stringResource(R.string.settings_autoscan),
+            about = stringResource(R.string.v106_about_autoscan),
             hint = if (autoScan.last > 0) stringResource(R.string.settings_autoscan_last, DateUtils.getRelativeTimeSpanString(autoScan.last).toString())
                    else stringResource(R.string.settings_autoscan_hint),
             onClick = { extra.setAutoScan(context, !autoScan.on) },
@@ -34,6 +35,7 @@ internal fun SettingsEnv.sourcesCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_timer,
             title = stringResource(R.string.settings_autoscan_every), hint = null,
+            about = stringResource(R.string.v106_about_autoscan_every),
             onClick = { extra.shiftAutoScanHours(context, 1) }, onAdjust = { extra.shiftAutoScanHours(context, it) }
         ) {
             SettingsStepper(
@@ -47,6 +49,7 @@ internal fun SettingsEnv.sourcesCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_wifi,
             title = stringResource(R.string.settings43_autoscan_wifi), hint = null,
+            about = stringResource(R.string.v106_about_autoscan_wifi),
             onClick = { extra.setAutoScanWifi(context, !autoScan.wifiOnly) }, onAdjust = { extra.setAutoScanWifi(context, it > 0) }
         ) { ThemedSwitch(autoScan.wifiOnly) { extra.setAutoScanWifi(context, it) } }
     },
@@ -54,6 +57,7 @@ internal fun SettingsEnv.sourcesCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_charging,
             title = stringResource(R.string.settings43_autoscan_charging), hint = null,
+            about = stringResource(R.string.v106_about_autoscan_charging),
             onClick = { extra.setAutoScanCharging(context, !autoScan.charging) }, onAdjust = { extra.setAutoScanCharging(context, it > 0) }
         ) { ThemedSwitch(autoScan.charging) { extra.setAutoScanCharging(context, it) } }
     },
@@ -291,6 +295,7 @@ internal fun SettingsEnv.scheduleCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_night,
             title = stringResource(R.string.settings_dl_night),
+            about = stringResource(R.string.v106_about_dl_night),
             hint = stringResource(R.string.settings_dl_night_hint, DownloadPolicy.formatMinutes(schedule.nightStart), DownloadPolicy.formatMinutes(schedule.nightEnd)),
             onClick = { extra.setNightOnly(context, !schedule.nightOnly) },
             onAdjust = { extra.setNightOnly(context, it > 0) }
@@ -301,6 +306,7 @@ internal fun SettingsEnv.scheduleCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_bedtime,
             title = stringResource(R.string.settings_dl_night_start),
+            about = stringResource(R.string.v106_about_night_start),
             hint = reason?.let { stringResource(it) },
             modifier = if (reason != null) Modifier.alpha(INACTIVE_ROW_ALPHA) else Modifier,
             onClick = { shiftNightStart(1) }, onAdjust = { shiftNightStart(it) }
@@ -311,6 +317,7 @@ internal fun SettingsEnv.scheduleCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_wb_twilight,
             title = stringResource(R.string.settings_dl_night_end),
+            about = stringResource(R.string.v106_about_night_end),
             hint = reason?.let { stringResource(it) },
             modifier = if (reason != null) Modifier.alpha(INACTIVE_ROW_ALPHA) else Modifier,
             onClick = { shiftNightEnd(1) }, onAdjust = { shiftNightEnd(it) }
@@ -425,6 +432,7 @@ internal fun SettingsEnv.torrentsCardRows(): List<SettingsRow> = listOf(
         SettingRow(
             icon = R.drawable.ic_key,
             title = debridKeyTitle,
+            about = stringResource(R.string.v106_about_debrid_key),
             hint = maskedSecret(debridKey),
             onClick = { dialogs.showDebridKeyDialog = true }
         ) {

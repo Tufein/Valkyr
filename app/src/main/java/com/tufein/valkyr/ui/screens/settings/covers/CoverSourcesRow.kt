@@ -32,6 +32,7 @@ fun CoverSourcesRow(onOpen: () -> Unit, viewModel: CoverSourcesViewModel = hiltV
     SettingRow(
         icon = R.drawable.ic_image_search,
         title = stringResource(R.string.covers43_title),
+        about = stringResource(R.string.v106_about_cover_sources),
         hint = lines.joinToString("\n"),
         onClick = onOpen
     ) { NavChevron() }

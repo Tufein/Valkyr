@@ -163,16 +163,16 @@ fun CoverSourcesScreen(viewModel: CoverSourcesViewModel = hiltViewModel()) {
                 ActionPill(stringResource(R.string.covers43_ss_open_site), { runCatching { uri.openUri(SCREENSCRAPER_SITE) } }, icon = R.drawable.ic_open_in_new)
             }
         },
-        { CredentialRow(R.drawable.ic_key, R.string.covers43_ss_dev_id, login.devId.ifBlank { stringResource(R.string.settings_not_set) }) { editing = CoverSourceSettings.Field.DEV_ID } },
-        { CredentialRow(R.drawable.ic_lock, R.string.covers43_ss_dev_password, secretState(login.devPassword)) { editing = CoverSourceSettings.Field.DEV_PASSWORD } },
+        { CredentialRow(R.drawable.ic_key, R.string.covers43_ss_dev_id, R.string.v106_about_ss_dev_id, login.devId.ifBlank { stringResource(R.string.settings_not_set) }) { editing = CoverSourceSettings.Field.DEV_ID } },
+        { CredentialRow(R.drawable.ic_lock, R.string.covers43_ss_dev_password, R.string.v106_about_ss_dev_pw, secretState(login.devPassword)) { editing = CoverSourceSettings.Field.DEV_PASSWORD } },
         {
             CredentialRow(
-                R.drawable.ic_label, R.string.covers43_ss_soft_name,
+                R.drawable.ic_label, R.string.covers43_ss_soft_name, R.string.v106_about_ss_soft,
                 login.softName.ifBlank { stringResource(R.string.covers43_ss_soft_name_default, ScreenScraper.DEFAULT_SOFT_NAME) }
             ) { editing = CoverSourceSettings.Field.SOFT_NAME }
         },
-        { CredentialRow(R.drawable.ic_account, R.string.covers43_ss_user, login.user.ifBlank { stringResource(R.string.covers43_ss_user_none) }) { editing = CoverSourceSettings.Field.USER } },
-        { CredentialRow(R.drawable.ic_lock, R.string.covers43_ss_password, secretState(login.password)) { editing = CoverSourceSettings.Field.PASSWORD } },
+        { CredentialRow(R.drawable.ic_account, R.string.covers43_ss_user, R.string.v106_about_ss_user, login.user.ifBlank { stringResource(R.string.covers43_ss_user_none) }) { editing = CoverSourceSettings.Field.USER } },
+        { CredentialRow(R.drawable.ic_lock, R.string.covers43_ss_password, R.string.v106_about_ss_pw, secretState(login.password)) { editing = CoverSourceSettings.Field.PASSWORD } },
         {
             val result = testResult
             SettingRow(
@@ -203,6 +203,7 @@ fun CoverSourcesScreen(viewModel: CoverSourcesViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_bar_chart,
                 title = stringResource(R.string.ss55_quota_title),
+                about = stringResource(R.string.v106_about_ss_quota),
                 hint = if (testing) stringResource(R.string.ss55_checking) else quotaText(login, stats),
                 hintColor = if (ScreenScraperQuota.state(stats.user, stats.userAt, stats.pausedUntil, System.currentTimeMillis()) is ScreenScraperQuota.State.Exhausted) MaterialTheme.colorScheme.error else null,
                 onClick = viewModel::testLogin
@@ -227,19 +228,19 @@ fun CoverSourcesScreen(viewModel: CoverSourcesViewModel = hiltViewModel()) {
                 keys.tgdbShared -> stringResource(R.string.covers44_tgdb_key_app)
                 else -> stringResource(R.string.settings_not_set)
             }
-            CredentialRow(R.drawable.ic_key, R.string.covers44_tgdb_key, state) { editing = CoverSourceSettings.Field.TGDB_KEY }
+            CredentialRow(R.drawable.ic_key, R.string.covers44_tgdb_key, R.string.v106_about_api_key, state) { editing = CoverSourceSettings.Field.TGDB_KEY }
         }
         add { KeyTestRow(Source.THEGAMESDB, keys, testingKey, keyTests[Source.THEGAMESDB], viewModel::testKey) }
     }
     val steamGridDbRows: List<@Composable () -> Unit> = listOf(
         { InfoRow(R.drawable.ic_info, R.string.covers44_where_title, stringResource(R.string.covers44_sgdb_where_hint)) },
-        { CredentialRow(R.drawable.ic_key, R.string.covers44_sgdb_key, keyState(keys.sgdb)) { editing = CoverSourceSettings.Field.SGDB_KEY } },
+        { CredentialRow(R.drawable.ic_key, R.string.covers44_sgdb_key, R.string.v106_about_api_key, keyState(keys.sgdb)) { editing = CoverSourceSettings.Field.SGDB_KEY } },
         { KeyTestRow(Source.STEAMGRIDDB, keys, testingKey, keyTests[Source.STEAMGRIDDB], viewModel::testKey) }
     )
     val igdbRows: List<@Composable () -> Unit> = listOf(
         { InfoRow(R.drawable.ic_info, R.string.covers44_where_title, stringResource(R.string.covers44_igdb_where_hint)) },
-        { CredentialRow(R.drawable.ic_account, R.string.covers44_igdb_client_id, keyState(keys.igdbId)) { editing = CoverSourceSettings.Field.IGDB_CLIENT_ID } },
-        { CredentialRow(R.drawable.ic_lock, R.string.covers44_igdb_client_secret, keyState(keys.igdbSecret)) { editing = CoverSourceSettings.Field.IGDB_CLIENT_SECRET } },
+        { CredentialRow(R.drawable.ic_account, R.string.covers44_igdb_client_id, R.string.v106_about_igdb_id, keyState(keys.igdbId)) { editing = CoverSourceSettings.Field.IGDB_CLIENT_ID } },
+        { CredentialRow(R.drawable.ic_lock, R.string.covers44_igdb_client_secret, R.string.v106_about_igdb_secret, keyState(keys.igdbSecret)) { editing = CoverSourceSettings.Field.IGDB_CLIENT_SECRET } },
         { KeyTestRow(Source.IGDB, keys, testingKey, keyTests[Source.IGDB], viewModel::testKey) }
     )
 
@@ -259,6 +260,7 @@ fun CoverSourcesScreen(viewModel: CoverSourcesViewModel = hiltViewModel()) {
             SettingRow(
                 icon = R.drawable.ic_image_search,
                 title = stringResource(R.string.settings_v5_covers_retry),
+                about = stringResource(R.string.v106_about_covers_retry),
                 hint = retried?.let { pluralStringResource(R.plurals.settings_v5_covers_reset_done, it, it) }
                     ?: stringResource(R.string.covers43_retry_hint),
                 onClick = { viewModel.retryMisses(context) }
@@ -479,6 +481,7 @@ private fun KeyTestRow(source: Source, keys: CoverApis.Keys, testing: Source?, r
     SettingRow(
         icon = R.drawable.ic_network_check,
         title = stringResource(R.string.covers44_test_title),
+        about = stringResource(R.string.v106_about_key_test),
         hint = when {
             busy -> stringResource(R.string.covers44_testing, sourceName(source))
             result != null -> keyTestText(result, source)
@@ -592,8 +595,8 @@ private fun secretState(value: String): String =
     if (value.isEmpty()) stringResource(R.string.settings_not_set) else "••••••••"
 
 @Composable
-private fun CredentialRow(icon: Int, title: Int, value: String, onEdit: () -> Unit) {
-    SettingRow(icon = icon, title = stringResource(title), hint = value, onClick = onEdit) {
+private fun CredentialRow(icon: Int, title: Int, about: Int, value: String, onEdit: () -> Unit) {
+    SettingRow(icon = icon, title = stringResource(title), hint = value, about = stringResource(about), onClick = onEdit) {
         ActionPill(stringResource(R.string.settings_change), onEdit, icon = R.drawable.ic_edit)
     }
 }

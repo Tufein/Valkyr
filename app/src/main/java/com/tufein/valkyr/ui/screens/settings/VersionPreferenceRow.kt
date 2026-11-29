@@ -47,6 +47,7 @@ fun VersionPreferenceRow(onOpen: () -> Unit, viewModel: VersionPreferenceRowView
     SettingRow(
         icon = R.drawable.ic_compare,
         title = stringResource(R.string.compare24_title),
+        about = stringResource(R.string.v106_about_version_pref),
         hint = if (now == null) base else base + "\n" + now,
         onClick = onOpen
     ) { NavChevron() }
