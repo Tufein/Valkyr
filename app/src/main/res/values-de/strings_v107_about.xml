@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.7: explanations under option rows on the Tools screens -->
+<resources>
+    <string name="v107_about_sd">Wo auf der SD-Karte Smart Storage die Konsolen ablegt, die du seltener spielst. Wähle einen Ordner, den Valkyr nutzen darf.</string>
+    <string name="v107_about_playlist_system">Ausschalten, um die RetroArch-Playlist dieses Systems genau so zu lassen, wie sie ist.</string>
+    <string name="v107_about_recovery">Entfernte Spiele bleiben so viele Tage im Papierkorb und werden dann endgültig gelöscht. Tippe auf die Schaltfläche, um es zu ändern.</string>
+    <string name="v107_about_refresh">Liest deine Download-Ordner erneut ein, damit Zahlen und Listen aktuell sind.</string>
+    <string name="v107_about_wish_add">Wähle ein Spiel, das du willst, aber noch nicht findest; du wirst benachrichtigt, wenn eine deiner Quellen es listet.</string>
+</resources>

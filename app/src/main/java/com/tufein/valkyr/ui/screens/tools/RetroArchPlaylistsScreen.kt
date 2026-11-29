@@ -146,6 +146,7 @@ fun RetroArchPlaylistsScreen(viewModel: RetroArchPlaylistsViewModel = hiltViewMo
                 ToolRow(
                     title = system.system,
                     lines = systemLines(system, plan),
+                    about = stringResource(R.string.v107_about_playlist_system),
                     onClick = { viewModel.setIncluded(system.system, !on) },
                     modifier = track,
                     badge = if (plan?.state == RetroArchPlaylists.State.LEFT_ALONE) ({ Pill(stringResource(R.string.playlists35_badge_left_alone), tone = PillTone.Warning) }) else null,

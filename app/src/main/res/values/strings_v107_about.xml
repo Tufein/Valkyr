@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.7: explanations under option rows on the Tools screens -->
+<resources>
+    <string name="v107_about_sd">Where on the SD card Smart storage keeps the consoles you play less. Pick a folder you want Valkyr to use.</string>
+    <string name="v107_about_playlist_system">Switch off to leave this system\'s RetroArch playlist exactly as it is.</string>
+    <string name="v107_about_recovery">Removed games wait in the trash for this many days, then they are deleted for good. Tap the pill to change it.</string>
+    <string name="v107_about_refresh">Reads your download folders again so counts and lists are up to date.</string>
+    <string name="v107_about_wish_add">Pick a game you want but cannot find yet; you are told when one of your sources lists it.</string>
+</resources>

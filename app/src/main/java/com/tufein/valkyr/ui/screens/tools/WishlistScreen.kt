@@ -220,7 +220,8 @@ fun WishlistScreen(navController: NavController, viewModel: WishlistViewModel = 
                     stringResource(R.string.wishlist_add),
                     listOf(if (ui.loading) stringResource(R.string.tools_scanning) else if (ui.items.isEmpty()) stringResource(R.string.wishlist_empty) else stringResource(R.string.wishlist_hint)),
                     { showAdd = true }, Modifier.focusRequester(firstFocus),
-                    icon = R.drawable.ic_wishlist
+                    icon = R.drawable.ic_wishlist,
+                    about = stringResource(R.string.v107_about_wish_add)
                 ) { ToolAction(stringResource(R.string.wishlist_add_action), icon = R.drawable.ic_plus, tone = ActionTone.Accent) { showAdd = true } }
             }
             item(key = "share") {

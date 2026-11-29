@@ -220,6 +220,7 @@ internal fun ToolRow(
     leading: (@Composable () -> Unit)? = null,
     chevron: Boolean = false,
     below: (@Composable () -> Unit)? = null,
+    about: String? = null,
     trailing: @Composable () -> Unit = {}
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -256,6 +257,10 @@ internal fun ToolRow(
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
                 )
+            }
+            // 10.7: what the option does, in one plain sentence, whatever the lines say about its state.
+            if (!about.isNullOrEmpty()) {
+                Text(about, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
             }
             below?.invoke()
         }

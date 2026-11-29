@@ -75,6 +75,7 @@ class OfflineCollectionsUi internal constructor(
         ToolRow(
             title = stringResource(R.string.offline7_switch_title),
             lines = listOf(line),
+            about = if (on) stringResource(R.string.offline7_switch_hint) else null,
             onClick = { vm.setKept(collectionId, !on) },
             modifier = modifier.padding(start = 20.dp),
             icon = R.drawable.ic_download

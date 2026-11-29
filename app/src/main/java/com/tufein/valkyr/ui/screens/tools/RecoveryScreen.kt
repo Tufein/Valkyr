@@ -244,6 +244,7 @@ fun RecoveryScreen(viewModel: RecoveryViewModel = hiltViewModel(), onNavigate: (
             }
         }
         item { Text(stringResource(R.string.recovery_space, formatBytes(trashBytes)), style = MaterialTheme.typography.bodyLarge) }
+        if (loaded && snapshot.profileId.isBlank()) item { Text(stringResource(R.string.v107_about_recovery), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         item {
             if (loaded && snapshot.profileId.isBlank()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

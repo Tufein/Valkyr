@@ -102,6 +102,7 @@ fun LibraryOverviewScreen(viewModel: LibraryOverviewViewModel = hiltViewModel())
                 ToolRow(
                     title = stringResource(R.string.tools_refresh),
                     lines = listOfNotNull(if (ui.loading) stringResource(R.string.tools_scanning) else null),
+                    about = stringResource(R.string.v107_about_refresh),
                     onClick = viewModel::refresh,
                     modifier = Modifier.focusRequester(firstFocus),
                     icon = R.drawable.ic_retry

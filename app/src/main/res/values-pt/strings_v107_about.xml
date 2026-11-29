@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.7: explanations under option rows on the Tools screens -->
+<resources>
+    <string name="v107_about_sd">Onde no cartão SD o Smart storage guarda as consolas que joga menos. Escolha uma pasta que o Valkyr possa usar.</string>
+    <string name="v107_about_playlist_system">Desligue para deixar a playlist do RetroArch deste sistema exatamente como está.</string>
+    <string name="v107_about_recovery">Os jogos removidos ficam na reciclagem este número de dias e depois são apagados de vez. Toque no botão para mudar.</string>
+    <string name="v107_about_refresh">Volta a ler as suas pastas de transferências para que contagens e listas estejam atualizadas.</string>
+    <string name="v107_about_wish_add">Escolha um jogo que quer mas ainda não encontra; é avisado quando uma das suas fontes o listar.</string>
+</resources>

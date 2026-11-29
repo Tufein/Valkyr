@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.7: explanations under option rows on the Tools screens -->
+<resources>
+    <string name="v107_about_sd">Waar op de SD-kaart Smart storage de consoles bewaart die je minder speelt. Kies een map die Valkyr mag gebruiken.</string>
+    <string name="v107_about_playlist_system">Zet uit om de RetroArch-afspeellijst van dit systeem precies te laten zoals hij is.</string>
+    <string name="v107_about_recovery">Verwijderde games blijven zo veel dagen in de prullenbak en worden dan definitief gewist. Tik op de knop om het te wijzigen.</string>
+    <string name="v107_about_refresh">Leest je downloadmappen opnieuw in zodat aantallen en lijsten actueel zijn.</string>
+    <string name="v107_about_wish_add">Kies een game die je wilt maar nog niet kunt vinden; je hoort het als een van je bronnen hem toont.</string>
+</resources>

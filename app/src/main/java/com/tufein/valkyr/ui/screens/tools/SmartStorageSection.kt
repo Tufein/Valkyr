@@ -178,6 +178,7 @@ fun LazyListScope.smartStorageItems(smart: SmartStorageUi, onFocus: () -> Unit) 
         ToolRow(
             title = stringResource(R.string.store8_switch_title),
             lines = listOf(lastLine(prefs)),
+            about = if (prefs.enabled) stringResource(R.string.store8_switch_hint) else null,
             onClick = { smart.vm.setEnabled(!prefs.enabled) },
             modifier = focus,
             icon = R.drawable.ic_storage
@@ -191,6 +192,7 @@ fun LazyListScope.smartStorageItems(smart: SmartStorageUi, onFocus: () -> Unit) 
         ToolRow(
             title = stringResource(R.string.store8_sd_title),
             lines = listOf(prefs.sdUri.takeIf { it.isNotBlank() }?.let { FileParsingUtils.toUserReadablePath(it) } ?: stringResource(R.string.store8_sd_none)),
+            about = stringResource(R.string.v107_about_sd),
             onClick = smart.pickFolder,
             modifier = focus,
             icon = R.drawable.ic_folder

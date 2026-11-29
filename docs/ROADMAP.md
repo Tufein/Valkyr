@@ -4,7 +4,7 @@ Where Valkyr is going. This is a direction, not a promise: releases are reordere
 bug or a request matters more, and requests are welcome as
 [issues](https://github.com/Tufein/Valkyr/issues).
 
-**Now: 10.6.0** (Android build 108). The core loop is complete — find a game, download it into
+**Now: 10.7.0** (Android build 109). The core loop is complete — find a game, download it into
 the right folder, play it, keep the collection healthy, and move saves and backups around.
 What is left is breadth (more emulators, clouds and catalogues), scale (much bigger
 libraries), and finishing what 7.0 and 7.1 started. The 8.x line closed at 8.5.0; 9.0–9.7 were built under the rule below; 10.0 is the one deliberate exception (see its section).
@@ -391,6 +391,7 @@ Each is its own release, built and pushed serially; none has run on a real handh
 - **10.5.0 SMB** (`smb://host/share/folder`, NTLM, SMB 2/3) on the same layer. Checked against a real SMB
   server (impacket) in development, not against Windows, Samba or a NAS.
 - **10.6.0 Explained options**: every option that only showed its value or nothing now carries one plain sentence on what it does (cloud, scan, night hours, RomM, save sync, cover sources, version preference, trackers, theme, language, profiles), in all seven languages.
+- **10.7.0 Explained options, Tools screens**: Smart storage, Offline collections, RetroArch playlists, Trash and recovery, Refresh and Wishlist rows now carry the same plain sentence (`about` on `ToolRow`).
 
 Still not built: key-file login for SFTP, Kerberos/guest for SMB, several cloud targets at once beyond the
 second cloud, profiles' PIN sync, MAME catalogue, arcade covers.
