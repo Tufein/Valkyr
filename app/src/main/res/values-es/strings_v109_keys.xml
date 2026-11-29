@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 10.9: SFTP key file, SMB guest -->
+<!-- 10.9/11.0: SFTP key file with passphrase, SMB guest -->
 <resources>
     <string name="v109_key_title">Clave privada</string>
-    <string name="v109_key_about">Inicia sesión en el servidor SFTP con un archivo de clave en lugar de la contraseña: elige una clave OpenSSH o PEM sin frase de contraseña (RSA o ECDSA funcionan en todas partes). Se queda en este dispositivo, sustituye a la contraseña y nunca va a un archivo de copia.</string>
+    <string name="v109_key_about">Inicia sesión en el servidor SFTP con un archivo de clave en lugar de la contraseña: elige una clave OpenSSH o PEM (RSA y ECDSA funcionan en todas partes). Una clave con frase de contraseña la pide una vez. Se queda en este dispositivo, sustituye a la contraseña y nunca va a un archivo de copia.</string>
     <string name="v109_key_none">Ninguna clave elegida</string>
     <string name="v109_key_in_use">Clave privada en uso</string>
     <string name="v109_key_choose">Elegir archivo</string>
-    <string name="v109_key_bad_file">Esa no es una clave utilizable: debe ser un archivo de clave privada de 16 KB como máximo, sin frase de contraseña.</string>
-    <string name="v109_key_err">No se puede usar la clave privada: quizá esté protegida con frase de contraseña o tenga un formato que este dispositivo no lee. Usa una clave RSA o ECDSA sin frase de contraseña.</string>
+    <string name="v109_key_bad_file">Esa no es una clave utilizable: debe ser un archivo de clave privada de 16 KB como máximo.</string>
+    <string name="v109_key_err">No se puede usar la clave privada: falta la frase de contraseña o es incorrecta, o la clave tiene un formato que este dispositivo no lee. Elige el archivo de nuevo; las claves RSA y ECDSA funcionan en todas partes.</string>
+    <string name="v110_pass_title">Frase de contraseña de la clave</string>
+    <string name="v110_pass_message">Esta clave está protegida por una frase de contraseña. Escríbela una vez; se guarda en este dispositivo junto con la clave, como una contraseña.</string>
+    <string name="v110_pass_label">Frase de contraseña</string>
+    <string name="v110_pass_wrong">Esa frase de contraseña no abre la clave.</string>
 </resources>

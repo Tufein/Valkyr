@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 10.9: SFTP key file, SMB guest -->
+<!-- 10.9/11.0: SFTP key file with passphrase, SMB guest -->
 <resources>
     <string name="v109_key_title">Clé privée</string>
-    <string name="v109_key_about">Connectez-vous au serveur SFTP avec un fichier de clé au lieu du mot de passe : choisissez une clé OpenSSH ou PEM sans phrase secrète (RSA ou ECDSA fonctionnent partout). Elle reste sur cet appareil, remplace le mot de passe et n\'entre jamais dans un fichier de sauvegarde.</string>
+    <string name="v109_key_about">Connectez-vous au serveur SFTP avec un fichier de clé au lieu du mot de passe : choisissez une clé OpenSSH ou PEM (RSA et ECDSA fonctionnent partout). Une clé avec phrase secrète la demande une fois. Elle reste sur cet appareil, remplace le mot de passe et n\'entre jamais dans un fichier de sauvegarde.</string>
     <string name="v109_key_none">Aucune clé choisie</string>
     <string name="v109_key_in_use">Clé privée utilisée</string>
     <string name="v109_key_choose">Choisir un fichier</string>
-    <string name="v109_key_bad_file">Cette clé est inutilisable : il faut un fichier de clé privée de 16 Ko au plus, sans phrase secrète.</string>
-    <string name="v109_key_err">La clé privée est inutilisable : elle est peut-être protégée par une phrase secrète ou dans un format que cet appareil ne lit pas. Utilisez une clé RSA ou ECDSA sans phrase secrète.</string>
+    <string name="v109_key_bad_file">Cette clé est inutilisable : il faut un fichier de clé privée de 16 Ko au plus.</string>
+    <string name="v109_key_err">La clé privée est inutilisable : la phrase secrète manque ou est fausse, ou la clé est dans un format que cet appareil ne lit pas. Choisissez à nouveau le fichier ; les clés RSA et ECDSA fonctionnent partout.</string>
+    <string name="v110_pass_title">Phrase secrète de la clé</string>
+    <string name="v110_pass_message">Cette clé est protégée par une phrase secrète. Saisissez-la une fois ; elle est enregistrée sur cet appareil avec la clé, comme un mot de passe.</string>
+    <string name="v110_pass_label">Phrase secrète</string>
+    <string name="v110_pass_wrong">Cette phrase secrète n\'ouvre pas la clé.</string>
 </resources>

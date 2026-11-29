@@ -1,7 +1,7 @@
 package com.tufein.valkyr.util
 
 /**
- * 10.9: a private key for SFTP login, kept in the cloud's password slot (it never leaves the device and is not in a
+ * 10.9: a private key for SFTP login (11.0: with its passphrase when it has one), kept in the cloud's password slot (it never leaves the device and is not in a
  * backup file, like the password). A key is recognised by its `-----BEGIN ... PRIVATE KEY-----` line. Text pasted into
  * a single-line field comes back with spaces instead of line breaks; [normalize] puts the lines back. Pure JVM.
  */
@@ -25,7 +25,7 @@ object SftpKey {
         if (end < 0) return null
         val body = clean.substring(header.range.last + 1, end)
         // Old PEM keys may carry headers ("Proc-Type: 4,ENCRYPTED"); they stay on their own lines.
-        val lines = if ('\n' in body.trim()) body.trim().lines().map { it.trim() }.filter { it.isNotEmpty() } else splitSingleLine(body)
+        val lines = if ('\n' in body.trim()) body.trim().lines().map { it.trim() } else splitSingleLine(body)
         if (lines.isEmpty()) return null
         return buildString {
             append("-----BEGIN ").append(kind).append("-----\n")
@@ -44,10 +44,35 @@ object SftpKey {
             lines += words[i] + " " + words.getOrElse(i + 1) { "" }
             i += 2
         }
+        // The empty line between the headers and the data is part of the format.
+        if (i > 0) lines += ""
         lines += words.drop(i).joinToString("").chunked(64)
         return lines
     }
 
     /** Whether the key is protected by a passphrase, for the PEM forms that say so in the text. */
     fun looksEncrypted(secret: String): Boolean = "ENCRYPTED" in secret.take(400)
+
+    /** 11.0: a key's passphrase is saved after the key's last line, on a line of its own. */
+    private const val PASS_LINE = "Valkyr-Passphrase: "
+
+    /** The saved secret split into the key text and its passphrase (null when none was saved). */
+    fun split(secret: String): Pair<String, String?> {
+        val at = secret.lastIndexOf("\n" + PASS_LINE)
+        if (at < 0) return secret to null
+        return secret.substring(0, at + 1) to secret.substring(at + 1 + PASS_LINE.length).trim('\n', '\r').ifEmpty { null }
+    }
+
+    /** [key] (as [normalize] gives it) with [passphrase] saved beside it. */
+    fun withPassphrase(key: String, passphrase: String): String = key.trimEnd('\n') + "\n" + PASS_LINE + passphrase.replace("\n", "").replace("\r", "") + "\n"
+
+    /** Whether the key needs a passphrase to be used, read from the key itself (also for the OpenSSH format). */
+    fun isEncrypted(key: ByteArray): Boolean = try {
+        com.jcraft.jsch.KeyPair.load(com.jcraft.jsch.JSch(), key, null).isEncrypted
+    } catch (e: Exception) { looksEncrypted(String(key, Charsets.UTF_8)) }
+
+    /** Whether [passphrase] opens the encrypted [key]. */
+    fun unlocks(key: ByteArray, passphrase: String): Boolean = try {
+        com.jcraft.jsch.KeyPair.load(com.jcraft.jsch.JSch(), key, null).decrypt(passphrase)
+    } catch (e: Exception) { false }
 }

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 10.9: SFTP key file, SMB guest -->
+<!-- 10.9/11.0: SFTP key file with passphrase, SMB guest -->
 <resources>
     <string name="v109_key_title">Privater Schlüssel</string>
-    <string name="v109_key_about">Melde dich am SFTP-Server mit einer Schlüsseldatei statt mit dem Passwort an: wähle einen OpenSSH- oder PEM-Schlüssel ohne Passphrase (RSA oder ECDSA funktionieren überall). Er bleibt auf diesem Gerät, ersetzt das Passwort und kommt nie in eine Backup-Datei.</string>
+    <string name="v109_key_about">Melde dich am SFTP-Server mit einer Schlüsseldatei statt mit dem Passwort an: wähle einen OpenSSH- oder PEM-Schlüssel (RSA und ECDSA funktionieren überall). Ein Schlüssel mit Passphrase fragt einmal danach. Er bleibt auf diesem Gerät, ersetzt das Passwort und kommt nie in eine Backup-Datei.</string>
     <string name="v109_key_none">Kein Schlüssel gewählt</string>
     <string name="v109_key_in_use">Privater Schlüssel in Gebrauch</string>
     <string name="v109_key_choose">Datei wählen</string>
-    <string name="v109_key_bad_file">Das ist kein verwendbarer Schlüssel: Es muss eine private Schlüsseldatei von höchstens 16 KB ohne Passphrase sein.</string>
-    <string name="v109_key_err">Der private Schlüssel kann nicht verwendet werden: Er ist vielleicht durch eine Passphrase geschützt oder hat ein Format, das dieses Gerät nicht lesen kann. Nutze einen RSA- oder ECDSA-Schlüssel ohne Passphrase.</string>
+    <string name="v109_key_bad_file">Das ist kein verwendbarer Schlüssel: Es muss eine private Schlüsseldatei von höchstens 16 KB sein.</string>
+    <string name="v109_key_err">Der private Schlüssel kann nicht verwendet werden: Die Passphrase fehlt oder ist falsch, oder der Schlüssel hat ein Format, das dieses Gerät nicht lesen kann. Wähle die Datei erneut; RSA- und ECDSA-Schlüssel funktionieren überall.</string>
+    <string name="v110_pass_title">Passphrase des Schlüssels</string>
+    <string name="v110_pass_message">Dieser Schlüssel ist durch eine Passphrase geschützt. Gib sie einmal ein; sie wird zusammen mit dem Schlüssel auf diesem Gerät gespeichert, wie ein Passwort.</string>
+    <string name="v110_pass_label">Passphrase</string>
+    <string name="v110_pass_wrong">Diese Passphrase öffnet den Schlüssel nicht.</string>
 </resources>

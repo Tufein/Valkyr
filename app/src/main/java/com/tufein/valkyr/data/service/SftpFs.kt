@@ -86,10 +86,12 @@ class SftpFs(
         closeNow()
         try {
             val jsch = JSch()
-            val key = if (SftpKey.isKey(password)) SftpKey.normalize(password) else null
-            if (SftpKey.isKey(password) && (key == null || SftpKey.looksEncrypted(password))) throw DavException(DavProblem.AUTH, 0, KEY_DETAIL)
-            if (key != null) {
-                try { jsch.addIdentity("valkyr", key, null, null) } catch (e: JSchException) { throw DavException(DavProblem.AUTH, 0, KEY_DETAIL) }
+            val (keyText, passphrase) = SftpKey.split(password)
+            val key = if (SftpKey.isKey(keyText)) SftpKey.normalize(keyText) else null
+            if (SftpKey.isKey(keyText)) {
+                // A key that cannot be read, that needs a passphrase nobody saved, or whose passphrase is wrong.
+                if (key == null || (SftpKey.isEncrypted(key) && (passphrase == null || !SftpKey.unlocks(key, passphrase)))) throw DavException(DavProblem.AUTH, 0, KEY_DETAIL)
+                try { jsch.addIdentity("valkyr", key, null, passphrase?.toByteArray(Charsets.UTF_8)) } catch (e: JSchException) { throw DavException(DavProblem.AUTH, 0, KEY_DETAIL) }
                 if (jsch.identityNames.isEmpty()) throw DavException(DavProblem.AUTH, 0, KEY_DETAIL)
             }
             val s = jsch.getSession(user, host, port)
@@ -252,7 +254,7 @@ class SftpFs(
         /** What a [DavException] with problem TLS carries when the host key is not the pinned one (or none is pinned). */
         const val HOST_KEY_DETAIL = "host key"
 
-        /** 10.9: the private key could not be used (passphrase, or a format this device cannot read). */
+        /** 10.9: the private key could not be used (passphrase missing or wrong, or a format this device cannot read). */
         const val KEY_DETAIL = "private key"
 
         private const val CONNECT_TIMEOUT_MS = 15_000

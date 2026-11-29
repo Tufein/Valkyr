@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 10.9: SFTP key file, SMB guest -->
+<!-- 10.9/11.0: SFTP key file with passphrase, SMB guest -->
 <resources>
     <string name="v109_key_title">Privésleutel</string>
-    <string name="v109_key_about">Log in op de SFTP-server met een sleutelbestand in plaats van het wachtwoord: kies een OpenSSH- of PEM-sleutel zonder wachtzin (RSA of ECDSA werkt overal). Hij blijft op dit apparaat, vervangt het wachtwoord en komt nooit in een back-upbestand.</string>
+    <string name="v109_key_about">Log in op de SFTP-server met een sleutelbestand in plaats van het wachtwoord: kies een OpenSSH- of PEM-sleutel (RSA en ECDSA werken overal). Een sleutel met wachtzin vraagt die één keer. Hij blijft op dit apparaat, vervangt het wachtwoord en komt nooit in een back-upbestand.</string>
     <string name="v109_key_none">Geen sleutel gekozen</string>
     <string name="v109_key_in_use">Privésleutel in gebruik</string>
     <string name="v109_key_choose">Kies bestand</string>
-    <string name="v109_key_bad_file">Dat is geen bruikbare sleutel: het moet een privésleutelbestand van hoogstens 16 KB zijn, zonder wachtzin.</string>
-    <string name="v109_key_err">De privésleutel kan niet gebruikt worden: hij is misschien met een wachtzin beveiligd of heeft een indeling die dit apparaat niet kan lezen. Gebruik een RSA- of ECDSA-sleutel zonder wachtzin.</string>
+    <string name="v109_key_bad_file">Dat is geen bruikbare sleutel: het moet een privésleutelbestand van hoogstens 16 KB zijn.</string>
+    <string name="v109_key_err">De privésleutel kan niet gebruikt worden: de wachtzin ontbreekt of klopt niet, of de sleutel heeft een indeling die dit apparaat niet kan lezen. Kies het bestand opnieuw; RSA- en ECDSA-sleutels werken overal.</string>
+    <string name="v110_pass_title">Wachtzin van de sleutel</string>
+    <string name="v110_pass_message">Deze sleutel is met een wachtzin beveiligd. Typ hem één keer; hij wordt samen met de sleutel op dit apparaat bewaard, zoals een wachtwoord.</string>
+    <string name="v110_pass_label">Wachtzin</string>
+    <string name="v110_pass_wrong">Die wachtzin opent de sleutel niet.</string>
 </resources>

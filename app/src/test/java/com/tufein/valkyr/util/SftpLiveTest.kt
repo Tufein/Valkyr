@@ -73,4 +73,24 @@ class SftpLiveTest {
         } catch (e: DavException) { assertEquals(DavProblem.AUTH, e.problem); assertEquals(SftpFs.KEY_DETAIL, e.detail) }
         (store.fs as SftpFs).close()
     }
+
+    /** 11.0: with VALKYR_SFTP_ENC_KEY and VALKYR_SFTP_ENC_PASS a key with a passphrase logs in; a wrong or missing passphrase is refused. */
+    @Test fun `a key with a passphrase logs in`() {
+        val keyPath = System.getenv("VALKYR_SFTP_ENC_KEY")
+        val phrase = System.getenv("VALKYR_SFTP_ENC_PASS")
+        assumeTrue(url != null && keyPath != null && phrase != null)
+        val key = String(SftpKey.normalize(java.io.File(keyPath!!).readText())!!)
+        assertTrue(SftpKey.isEncrypted(key.toByteArray()))
+        assertTrue(SftpKey.unlocks(key.toByteArray(), phrase!!))
+        assertTrue(!SftpKey.unlocks(key.toByteArray(), phrase + "x"))
+        val t = target()
+        val learning = SftpFs(t.host, t.port, user, SftpKey.withPassphrase(key, phrase), pinned = "", learn = true)
+        val store = FsDavStore(learning, t.baseUrl)
+        assertTrue(store.exists(t.baseUrl))
+        val fingerprint = learning.learnedFingerprint!!
+        (store.fs as SftpFs).close()
+        for (saved in listOf(key, SftpKey.withPassphrase(key, phrase + "x"))) {
+            try { FsDavStore(SftpFs(t.host, t.port, user, saved, fingerprint, false), t.baseUrl).exists(t.baseUrl); fail() } catch (e: DavException) { assertEquals(DavProblem.AUTH, e.problem); assertEquals(SftpFs.KEY_DETAIL, e.detail) }
+        }
+    }
 }

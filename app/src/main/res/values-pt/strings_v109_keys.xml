@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 10.9: SFTP key file, SMB guest -->
+<!-- 10.9/11.0: SFTP key file with passphrase, SMB guest -->
 <resources>
     <string name="v109_key_title">Chave privada</string>
-    <string name="v109_key_about">Inicie sessão no servidor SFTP com um ficheiro de chave em vez da palavra-passe: escolha uma chave OpenSSH ou PEM sem frase-passe (RSA ou ECDSA funcionam em todo o lado). Fica neste dispositivo, substitui a palavra-passe e nunca vai para um ficheiro de cópia.</string>
+    <string name="v109_key_about">Inicie sessão no servidor SFTP com um ficheiro de chave em vez da palavra-passe: escolha uma chave OpenSSH ou PEM (RSA e ECDSA funcionam em todo o lado). Uma chave com frase-passe pede-a uma vez. Fica neste dispositivo, substitui a palavra-passe e nunca vai para um ficheiro de cópia.</string>
     <string name="v109_key_none">Nenhuma chave escolhida</string>
     <string name="v109_key_in_use">Chave privada em uso</string>
     <string name="v109_key_choose">Escolher ficheiro</string>
-    <string name="v109_key_bad_file">Essa chave não é utilizável: tem de ser um ficheiro de chave privada de, no máximo, 16 KB, sem frase-passe.</string>
-    <string name="v109_key_err">Não é possível usar a chave privada: pode estar protegida por frase-passe ou num formato que este dispositivo não lê. Use uma chave RSA ou ECDSA sem frase-passe.</string>
+    <string name="v109_key_bad_file">Essa chave não é utilizável: tem de ser um ficheiro de chave privada de, no máximo, 16 KB.</string>
+    <string name="v109_key_err">Não é possível usar a chave privada: a frase-passe falta ou está errada, ou a chave está num formato que este dispositivo não lê. Escolha o ficheiro de novo; as chaves RSA e ECDSA funcionam em todo o lado.</string>
+    <string name="v110_pass_title">Frase-passe da chave</string>
+    <string name="v110_pass_message">Esta chave está protegida por uma frase-passe. Escreva-a uma vez; é guardada neste dispositivo junto com a chave, como uma palavra-passe.</string>
+    <string name="v110_pass_label">Frase-passe</string>
+    <string name="v110_pass_wrong">Essa frase-passe não abre a chave.</string>
 </resources>

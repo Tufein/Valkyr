@@ -36,8 +36,7 @@ class SftpKeyTest {
         val flat = "-----BEGIN RSA PRIVATE KEY----- Proc-Type: 4,ENCRYPTED DEK-Info: AES-128-CBC,0123456789ABCDEF AAAA BBBB -----END RSA PRIVATE KEY-----"
         val out = String(SftpKey.normalize(flat)!!)
         assertTrue(out.contains("Proc-Type: 4,ENCRYPTED\n"))
-        assertTrue(out.contains("DEK-Info: AES-128-CBC,0123456789ABCDEF\n"))
-        assertTrue(out.contains("AAAABBBB\n"))
+        assertTrue(out.contains("DEK-Info: AES-128-CBC,0123456789ABCDEF\n\nAAAABBBB\n"))
         assertTrue(SftpKey.looksEncrypted(out))
     }
 
@@ -48,5 +47,16 @@ class SftpKeyTest {
         assertNull(SftpKey.normalize("-----BEGIN OPENSSH PRIVATE KEY----------END OPENSSH PRIVATE KEY-----"))
         assertNotNull(SftpKey.normalize(multiline))
         assertFalse(SftpKey.looksEncrypted(multiline))
+    }
+
+    @Test fun `a passphrase is saved after the key and split off again`() {
+        val saved = SftpKey.withPassphrase(multiline, "pw 123")
+        assertTrue(SftpKey.isKey(saved))
+        val (key, pass) = SftpKey.split(saved)
+        assertEquals(multiline, key)
+        assertEquals("pw 123", pass)
+        assertEquals(multiline to null, SftpKey.split(multiline))
+        // A line break in a passphrase cannot break the format.
+        assertEquals("ab", SftpKey.split(SftpKey.withPassphrase(multiline, "a\nb")).second)
     }
 }
