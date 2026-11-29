@@ -4,7 +4,7 @@ Where Valkyr is going. This is a direction, not a promise: releases are reordere
 bug or a request matters more, and requests are welcome as
 [issues](https://github.com/Tufein/Valkyr/issues).
 
-**Now: 10.4.0** (Android build 106). The core loop is complete — find a game, download it into
+**Now: 10.5.0** (Android build 107). The core loop is complete — find a game, download it into
 the right folder, play it, keep the collection healthy, and move saves and backups around.
 What is left is breadth (more emulators, clouds and catalogues), scale (much bigger
 libraries), and finishing what 7.0 and 7.1 started. The 8.x line closed at 8.5.0; 9.0–9.7 were built under the rule below; 10.0 is the one deliberate exception (see its section).
@@ -373,3 +373,23 @@ itself to two clouds (it removes things, so a second server must not take part u
 Open an [issue](https://github.com/Tufein/Valkyr/issues) with what you did, what you expected
 and what happened. For a bug, *Report a problem* in the app builds the details with your paths,
 keys and tokens removed, so you can paste it in yourself — the app never sends it.
+
+## 10.1–10.5 — the items 10.0 left out (shipped one by one)
+
+Each is its own release, built and pushed serially; none has run on a real handheld.
+
+- **10.1.0 play-time reminder**: a daily limit in Settings (off by default); one gentle notification a day
+  when today's play reaches it (inexact alarm while a game runs, or on return). Nothing is stopped.
+- **10.2.0 screenshot tidy-up**: delete one picture from the gallery or *Tidy up pictures* (keep the newest
+  six). Only `<game>.state*.png` files can go; the newest and the automatic picture and every save state stay.
+- **10.3.0 library sync on two clouds**: favourites and wishlist also sync with the second cloud, with one
+  base per cloud (so a removal reaches both, a new or wiped cloud starts as a union and never removes). Too
+  many removals come back as the existing "held back" question.
+- **10.4.0 SFTP** as a cloud target (`sftp://host/path`, password login, host key pinned by the first
+  successful test), through a generic `RemoteFs` → `FsDavStore` layer so every cloud feature runs on it.
+  Checked against a real SFTP server in development.
+- **10.5.0 SMB** (`smb://host/share/folder`, NTLM, SMB 2/3) on the same layer. Checked against a real SMB
+  server (impacket) in development, not against Windows, Samba or a NAS.
+
+Still not built: key-file login for SFTP, Kerberos/guest for SMB, several cloud targets at once beyond the
+second cloud, profiles' PIN sync, MAME catalogue, arcade covers.

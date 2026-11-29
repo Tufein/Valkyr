@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.5: SMB shares as a cloud target -->
+<resources>
+    <string name="v105_server_hint">La dirección de tu servidor WebDAV, por ejemplo https://nube.ejemplo.es. Nextcloud y ownCloud se reconocen: Valkyr encuentra solo la dirección de los archivos (…/remote.php/dav/files/tu-nombre/). Un enlace pegado desde la interfaz web también sirve. Para un bucket compatible con S3 (Amazon S3, MinIO, Backblaze B2, Wasabi, Cloudflare R2) escribe s3://host/bucket, o s3+http://host:9000/bucket para http sin cifrar en tu propia red, y opcionalmente ?region=eu-west-1. Entonces el usuario es la clave de acceso, la contraseña es la clave secreta y la carpeta es el prefijo dentro del bucket. Para un servidor SFTP escribe sftp://host/ruta (o sftp://host:2222/ruta); el usuario y la contraseña son el acceso, y la primera prueba correcta fija la clave de host del servidor. Para un recurso de Windows o NAS escribe smb://host/recurso/carpeta; el usuario (DOMINIO\\usuario en un dominio) y la contraseña son el acceso. SMB no tiene clave de host que fijar, así que úsalo en una red de confianza.</string>
+</resources>

@@ -23,8 +23,8 @@ android {
         applicationId = "com.tufein.valkyr"
         minSdk = 29
         targetSdk = 36
-        versionCode = 106
-        versionName = "10.4.0"
+        versionCode = 107
+        versionName = "10.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -140,6 +140,7 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.jsoup)
     implementation(libs.jsch)
+    implementation(libs.smbj)
     implementation(libs.zxing.core)
     implementation(libs.seven.zip.jbinding)
     implementation(libs.kotlinx.coroutines.core)

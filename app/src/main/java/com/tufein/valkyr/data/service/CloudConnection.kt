@@ -13,6 +13,7 @@ import com.tufein.valkyr.util.CertTrust
 import com.tufein.valkyr.util.FsDavStore
 import com.tufein.valkyr.util.S3Target
 import com.tufein.valkyr.util.SftpTarget
+import com.tufein.valkyr.util.SmbTarget
 import com.tufein.valkyr.util.WebDavPaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +95,7 @@ class CloudConnection @Inject constructor(
     private fun connectStore(store: DavStore, config: CloudConfig): CloudBackupEngine.Connection {
         S3Target.parse(config.server)?.let { return CloudBackupEngine.connectS3(store, it, config.folder) }
         SftpTarget.parse(config.server)?.let { return CloudBackupEngine.connectFs(store, it.baseUrl, config.folder) }
+        SmbTarget.parse(config.server)?.let { return CloudBackupEngine.connectFs(store, it.baseUrl, config.folder) }
         return CloudBackupEngine.connect(store, config.server, config.user, config.folder)
     }
 
@@ -101,7 +103,7 @@ class CloudConnection @Inject constructor(
 
     /**
      * The store for [config]: an S3 bucket when the address is `s3://…` (access key = user, secret key = password), an
-     * SFTP server when it is `sftp://…` (host key pinned by the trust fingerprint; [learn] lets a test see the key), otherwise WebDAV.
+     * SFTP server when it is `sftp://…` (host key pinned by the trust fingerprint; [learn] lets a test see the key), an SMB share when it is `smb://host/share` (NTLM login), otherwise WebDAV.
      */
     private fun clientFor(config: CloudConfig, learn: Boolean = false): DavStore {
         S3Target.parse(config.server)?.let { return S3Client(it, config.user.trim(), config.password) }
@@ -109,6 +111,7 @@ class CloudConnection @Inject constructor(
             val pinned = if (CertTrust.isValid(config.trustFingerprint)) CertTrust.normalize(config.trustFingerprint) else ""
             return FsDavStore(SftpFs(it.host, it.port, config.user.trim(), config.password, pinned, learn && pinned.isEmpty()), it.baseUrl)
         }
+        SmbTarget.parse(config.server)?.let { return FsDavStore(SmbFs(it.host, it.port, it.share, config.user.trim(), config.password), it.baseUrl) }
         return WebDavClient(config.user, config.password, config.trustFingerprint)
     }
 

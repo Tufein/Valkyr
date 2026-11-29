@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.5: SMB shares as a cloud target -->
+<resources>
+    <string name="v105_server_hint">Het adres van je WebDAV-server, bijvoorbeeld https://cloud.voorbeeld.nl. Nextcloud en ownCloud worden herkend: Valkyr zoekt zelf het bestandsadres (…/remote.php/dav/files/jouw-naam/). Een geplakte link uit de webinterface werkt ook. Voor een S3-compatibele bucket (Amazon S3, MinIO, Backblaze B2, Wasabi, Cloudflare R2) typ je s3://host/bucket, of s3+http://host:9000/bucket voor gewoon http op je eigen netwerk, eventueel met ?region=eu-west-1. Dan is de gebruikersnaam de toegangssleutel, het wachtwoord de geheime sleutel en de map het voorvoegsel in de bucket. Voor een SFTP-server schrijf je sftp://host/pad (of sftp://host:2222/pad); gebruikersnaam en wachtwoord zijn de login en de eerste geslaagde test legt de hostsleutel van de server vast. Voor een Windows- of NAS-share schrijf je smb://host/share/map; gebruikersnaam (DOMEIN\\gebruiker bij een domein) en wachtwoord zijn de login. SMB heeft geen hostsleutel om vast te leggen, gebruik het dus op een netwerk dat je vertrouwt.</string>
+</resources>

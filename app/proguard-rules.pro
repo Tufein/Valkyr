@@ -30,6 +30,15 @@
 -dontwarn org.apache.logging.log4j.**
 -dontwarn java.lang.management.**
 
+# 10.5: smbj (SMB 2/3) with its event bus; Kerberos is not used (NTLM only) and not on Android
+-keep class com.hierynomus.** { *; }
+-keep class net.engio.mbassy.** { *; }
+-dontwarn com.hierynomus.**
+-dontwarn net.engio.mbassy.**
+-dontwarn javax.security.auth.kerberos.**
+-dontwarn sun.security.**
+-dontwarn javax.el.**
+
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
