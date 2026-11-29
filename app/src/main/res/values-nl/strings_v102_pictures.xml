@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.2: tidy up and delete state pictures -->
+<resources>
+    <string name="v102_gallery_hint">Elke statusfoto van dit spel in je map met savestates. Er wordt niets gekopieerd; een foto verdwijnt alleen als jij dat vraagt.</string>
+    <string name="v102_tidy">Foto\'s opruimen</string>
+    <plurals name="v102_tidy_question">
+        <item quantity="one">Bewaar de nieuwste %1$d foto\'s en verwijder %2$d oudere? Alleen het fotobestand gaat weg; je savestates blijven staan.</item>
+        <item quantity="other">Bewaar de nieuwste %1$d foto\'s en verwijder %2$d oudere? Alleen de fotobestanden gaan weg; je savestates blijven staan.</item>
+    </plurals>
+    <string name="v102_remove">Verwijderen</string>
+    <string name="v102_delete">Verwijder</string>
+    <string name="v102_delete_title">Deze foto verwijderen?</string>
+    <string name="v102_delete_question">%1$s verdwijnt uit je map met savestates. De savestate zelf blijft staan.</string>
+    <plurals name="v102_removed">
+        <item quantity="one">%1$d foto verwijderd</item>
+        <item quantity="other">%1$d foto\'s verwijderd</item>
+    </plurals>
+    <string name="v102_removed_some">%1$d van %2$d verwijderd; de map staat het misschien niet toe</string>
+</resources>

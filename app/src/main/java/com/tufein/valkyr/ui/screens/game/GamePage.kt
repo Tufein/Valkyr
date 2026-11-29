@@ -497,7 +497,8 @@ private fun GamePageContent(
         )
     }
     val statePreview by produceState<android.net.Uri?>(null, rom.fileName) { value = viewModel.statePreview(rom.fileName) }
-    val pictures by produceState(emptyList<com.tufein.valkyr.data.service.StatePreviewService.Picture>(), rom.fileName) { value = viewModel.statePictures(rom.fileName) }
+    var picturesRevision by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val pictures by produceState(emptyList<com.tufein.valkyr.data.service.StatePreviewService.Picture>(), rom.fileName, picturesRevision) { value = viewModel.statePictures(rom.fileName) }
     val newestSave by produceState<StatePreviews.SaveLine?>(null, rom.fileName) { value = viewModel.newestSave(rom.fileName) }
     val moreActions: @Composable () -> Unit = {
         val switch = state.switch
@@ -506,7 +507,11 @@ private fun GamePageContent(
         GameMoreActions(modifier = Modifier.padding(horizontal = 16.dp)) {
             QuickStopCard(rom.consoleId, rom.fileName, onReadiness?.let { open -> { open(rom.consoleId, rom.fileName) } })
             StatePreviewCard(statePreview, newestSave)
-            ScreenshotGallery(rom.fileName, pictures)
+            ScreenshotGallery(
+                rom.fileName, pictures,
+                loadAll = { viewModel.statePictures(rom.fileName, 500) },
+                onDelete = { picked -> viewModel.deletePictures(rom.fileName, picked).also { picturesRevision++ } }
+            )
             if (owned) FingerprintCard(rom)
             // The round buttons of 3.8 that the bar no longer carries.
             val quick = GameHeaderModel.quick(owned, downloading)

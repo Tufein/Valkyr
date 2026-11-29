@@ -103,7 +103,10 @@ class GamePageViewModel @Inject constructor(
     suspend fun statePreview(fileName: String): android.net.Uri? = statePreviews.find(fileName)
 
     /** 9.6: every state picture of the game, newest first. */
-    suspend fun statePictures(fileName: String) = statePreviews.findAll(fileName)
+    suspend fun statePictures(fileName: String, limit: Int = com.tufein.valkyr.util.StatePreviews.MAX_PICTURES) = statePreviews.findAll(fileName, limit)
+
+    /** 10.2: removes state pictures of the game; returns how many were removed. */
+    suspend fun deletePictures(fileName: String, pictures: List<com.tufein.valkyr.data.service.StatePreviewService.Picture>) = statePreviews.delete(fileName, pictures)
 
     /** 7.3: the game's newest save or state in the Save sync folders, or null. */
     suspend fun newestSave(fileName: String): StatePreviews.SaveLine? = statePreviews.newestSave(fileName)

@@ -22,6 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,11 +57,29 @@ import com.tufein.valkyr.util.StatePreviews
  * 9.6: every state picture of a game as a row of thumbnails, from the states folder picked in
  * Save sync (nothing is copied, nothing is deleted). A tap, or A on a focused thumbnail, opens it
  * full screen; ◀ ▶ move between pictures, B closes, and one picture at a time can be shared.
+ * 10.2: a picture can be deleted after a question, and "Tidy up" removes all but the newest few;
+ * only the picture files go, never a save state.
  */
 @Composable
-fun ScreenshotGallery(gameFileName: String, pictures: List<StatePreviewService.Picture>) {
+fun ScreenshotGallery(
+    gameFileName: String,
+    pictures: List<StatePreviewService.Picture>,
+    loadAll: suspend () -> List<StatePreviewService.Picture>,
+    onDelete: suspend (List<StatePreviewService.Picture>) -> Int
+) {
     if (pictures.size < 2) return
     var open by remember(pictures) { mutableStateOf<Int?>(null) }
+    // 10.2: the pictures a tidy-up would remove (null = no question open).
+    var tidy by remember(pictures) { mutableStateOf<List<StatePreviewService.Picture>?>(null) }
+    var toDelete by remember(pictures) { mutableStateOf<StatePreviewService.Picture?>(null) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    fun report(removed: Int, wanted: Int) {
+        val text = if (removed == wanted) resources.getQuantityString(R.plurals.v102_removed, removed, removed)
+        else resources.getString(R.string.v102_removed_some, removed, wanted)
+        android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(pluralStringResource(R.plurals.v96_gallery_title, pictures.size, pictures.size), style = MaterialTheme.typography.titleSmall)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -76,9 +97,38 @@ fun ScreenshotGallery(gameFileName: String, pictures: List<StatePreviewService.P
                 )
             }
         }
-        Text(stringResource(R.string.v96_gallery_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.v102_gallery_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (pictures.size > StatePreviews.KEEP_PICTURES) {
+            ActionPill(stringResource(R.string.v102_tidy), {
+                scope.launch {
+                    val all = loadAll()
+                    val names = StatePreviews.trimPlan(all.map { StatePreviews.Candidate(it.name, it.modified) }, gameFileName).map { it.name }.toSet()
+                    tidy = all.filter { it.name in names }
+                }
+            }, icon = R.drawable.ic_trash)
+        }
     }
-    open?.let { start -> ScreenshotViewer(gameFileName, pictures, start) { open = null } }
+    open?.let { start -> ScreenshotViewer(gameFileName, pictures, start, onDelete = { toDelete = it }) { open = null } }
+    tidy?.let { list ->
+        if (list.isNotEmpty()) ConfirmDialog(
+            title = stringResource(R.string.v102_tidy),
+            message = pluralStringResource(R.plurals.v102_tidy_question, list.size, StatePreviews.KEEP_PICTURES, list.size),
+            confirmText = stringResource(R.string.v102_remove),
+            onConfirm = { tidy = null; scope.launch { report(onDelete(list), list.size) } },
+            onDismiss = { tidy = null },
+            icon = R.drawable.ic_trash, destructive = true
+        ) else { tidy = null }
+    }
+    toDelete?.let { picture ->
+        ConfirmDialog(
+            title = stringResource(R.string.v102_delete_title),
+            message = stringResource(R.string.v102_delete_question, pictureName(picture, gameFileName)),
+            confirmText = stringResource(R.string.v102_remove),
+            onConfirm = { toDelete = null; open = null; scope.launch { report(onDelete(listOf(picture)), 1) } },
+            onDismiss = { toDelete = null },
+            icon = R.drawable.ic_trash, destructive = true
+        )
+    }
 }
 
 @Composable
@@ -97,7 +147,7 @@ private fun pictureName(picture: StatePreviewService.Picture, gameFileName: Stri
 }
 
 @Composable
-private fun ScreenshotViewer(gameFileName: String, pictures: List<StatePreviewService.Picture>, start: Int, onClose: () -> Unit) {
+private fun ScreenshotViewer(gameFileName: String, pictures: List<StatePreviewService.Picture>, start: Int, onDelete: (StatePreviewService.Picture) -> Unit, onClose: () -> Unit) {
     var index by remember { mutableStateOf(start.coerceIn(pictures.indices)) }
     val context = LocalContext.current
     val focus = rememberInitialFocus()
@@ -134,6 +184,7 @@ private fun ScreenshotViewer(gameFileName: String, pictures: List<StatePreviewSe
                     ActionPill(stringResource(R.string.v96_previous), { move(-1) }, icon = R.drawable.ic_chevron_left)
                     ActionPill(stringResource(R.string.v96_next), { move(1) }, icon = R.drawable.ic_chevron_right)
                     ActionPill(stringResource(R.string.v96_share), { sharePicture(context, picture.uri) }, icon = R.drawable.ic_share, tone = ActionTone.Accent, modifier = Modifier.focusRequester(focus))
+                    ActionPill(stringResource(R.string.v102_delete), { onDelete(picture) }, icon = R.drawable.ic_trash, tone = ActionTone.Danger)
                     ActionPill(stringResource(R.string.v96_close), onClose)
                 }
             }

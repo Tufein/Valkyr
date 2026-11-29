@@ -38,15 +38,24 @@ class StatePreviewService @Inject constructor(
     data class Picture(val uri: Uri, val name: String, val modified: Long)
 
     /** 9.6: every state picture of a game in the same folder, newest first; empty without a folder or pictures. */
-    suspend fun findAll(fileName: String): List<Picture> = withContext(Dispatchers.IO) {
+    suspend fun findAll(fileName: String, limit: Int = StatePreviews.MAX_PICTURES): List<Picture> = withContext(Dispatchers.IO) {
         runCatching {
             val tree = settings.saveSyncStatesDir.first().takeIf { it.isNotBlank() } ?: return@runCatching emptyList()
             val dir = DiskScanner.rootOf(tree) ?: return@runCatching emptyList()
             val files = DiskScanner.list(context, dir).filter { !it.isDirectory }
-            StatePreviews.pictures(files.map { StatePreviews.Candidate(it.name, it.lastModified) }, fileName).mapNotNull { c ->
+            StatePreviews.pictures(files.map { StatePreviews.Candidate(it.name, it.lastModified) }, fileName, limit).mapNotNull { c ->
                 files.firstOrNull { it.name == c.name }?.let { Picture(it.uri, it.name, c.modified) }
             }
         }.getOrDefault(emptyList())
+    }
+
+    /**
+     * 10.2: removes the given pictures of [gameFileName]. Only files that are state pictures of that game are
+     * deleted (the rule of the gallery), one at a time; a picture that cannot be removed (no write access to
+     * the folder) is skipped. Returns how many went. Save states and saves are never touched.
+     */
+    suspend fun delete(gameFileName: String, pictures: List<Picture>): Int = withContext(Dispatchers.IO) {
+        pictures.count { StatePreviews.isPreview(it.name, gameFileName) && DiskScanner.delete(context, it.uri) }
     }
 
     /**

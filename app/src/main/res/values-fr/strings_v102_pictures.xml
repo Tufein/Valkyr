@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.2: tidy up and delete state pictures -->
+<resources>
+    <string name="v102_gallery_hint">Toutes les images d\'état de ce jeu dans votre dossier d\'états. Rien n\'est copié ; une image n\'est supprimée que sur demande.</string>
+    <string name="v102_tidy">Ranger les images</string>
+    <plurals name="v102_tidy_question">
+        <item quantity="one">Garder les %1$d images les plus récentes et supprimer %2$d plus ancienne ? Seul le fichier image disparaît ; vos états restent.</item>
+        <item quantity="other">Garder les %1$d images les plus récentes et supprimer %2$d plus anciennes ? Seuls les fichiers image disparaissent ; vos états restent.</item>
+    </plurals>
+    <string name="v102_remove">Supprimer</string>
+    <string name="v102_delete">Supprimer</string>
+    <string name="v102_delete_title">Supprimer cette image ?</string>
+    <string name="v102_delete_question">%1$s disparaît de votre dossier d\'états. L\'état lui-même reste.</string>
+    <plurals name="v102_removed">
+        <item quantity="one">%1$d image supprimée</item>
+        <item quantity="other">%1$d images supprimées</item>
+    </plurals>
+    <string name="v102_removed_some">%1$d sur %2$d supprimées ; le dossier ne le permet peut-être pas</string>
+</resources>

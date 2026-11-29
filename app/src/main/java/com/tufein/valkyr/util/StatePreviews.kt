@@ -55,6 +55,26 @@ object StatePreviews {
         }
     }
 
+    /** Whether [fileName] is a state picture of [gameFileName] (the same rule the gallery uses); nothing else is ever deleted. */
+    fun isPreview(fileName: String, gameFileName: String): Boolean {
+        val stem = gameFileName.substringBeforeLast('.', gameFileName).lowercase(Locale.ROOT)
+        val full = gameFileName.lowercase(Locale.ROOT)
+        return stem.isNotEmpty() && isPreviewOf(fileName.lowercase(Locale.ROOT), stem, full)
+    }
+
+    /** How many pictures a tidy-up keeps per game. */
+    const val KEEP_PICTURES = 6
+
+    /**
+     * 10.2: the pictures a tidy-up would remove: all but the newest [keep] of [pictures] (newest first, as
+     * [pictures] gives them). The newest picture and the automatic one (the "resume here" picture) stay
+     * whatever their age; the save states themselves are never touched.
+     */
+    fun trimPlan(pictures: List<Candidate>, gameFileName: String, keep: Int = KEEP_PICTURES): List<Candidate> {
+        val limit = keep.coerceAtLeast(1)
+        return pictures.drop(limit).filter { label(it.name, gameFileName).kind != Kind.AUTO }
+    }
+
     private fun isPreviewOf(name: String, stem: String, full: String): Boolean {
         if (!name.endsWith(".png")) return false
         val body = name.removeSuffix(".png")

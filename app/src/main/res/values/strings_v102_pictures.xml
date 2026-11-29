@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.2: tidy up and delete state pictures -->
+<resources>
+    <string name="v102_gallery_hint">Every state picture of this game in your save state folder. Nothing is copied; a picture is only removed when you ask.</string>
+    <string name="v102_tidy">Tidy up pictures</string>
+    <plurals name="v102_tidy_question">
+        <item quantity="one">Keep the newest %1$d pictures and remove %2$d older one? Only the picture file goes; your save states stay.</item>
+        <item quantity="other">Keep the newest %1$d pictures and remove %2$d older ones? Only the picture files go; your save states stay.</item>
+    </plurals>
+    <string name="v102_remove">Remove</string>
+    <string name="v102_delete">Delete</string>
+    <string name="v102_delete_title">Delete this picture?</string>
+    <string name="v102_delete_question">%1$s goes from your save state folder. The save state itself stays.</string>
+    <plurals name="v102_removed">
+        <item quantity="one">%1$d picture removed</item>
+        <item quantity="other">%1$d pictures removed</item>
+    </plurals>
+    <string name="v102_removed_some">%1$d of %2$d removed; the folder may not allow it</string>
+</resources>

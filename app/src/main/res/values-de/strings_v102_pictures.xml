@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.2: tidy up and delete state pictures -->
+<resources>
+    <string name="v102_gallery_hint">Jedes Statusbild dieses Spiels in deinem Savestate-Ordner. Es wird nichts kopiert; ein Bild wird nur auf deine Bitte entfernt.</string>
+    <string name="v102_tidy">Bilder aufräumen</string>
+    <plurals name="v102_tidy_question">
+        <item quantity="one">Die neuesten %1$d Bilder behalten und %2$d älteres entfernen? Nur die Bilddatei verschwindet; deine Savestates bleiben.</item>
+        <item quantity="other">Die neuesten %1$d Bilder behalten und %2$d ältere entfernen? Nur die Bilddateien verschwinden; deine Savestates bleiben.</item>
+    </plurals>
+    <string name="v102_remove">Entfernen</string>
+    <string name="v102_delete">Löschen</string>
+    <string name="v102_delete_title">Dieses Bild löschen?</string>
+    <string name="v102_delete_question">%1$s verschwindet aus deinem Savestate-Ordner. Der Savestate selbst bleibt.</string>
+    <plurals name="v102_removed">
+        <item quantity="one">%1$d Bild entfernt</item>
+        <item quantity="other">%1$d Bilder entfernt</item>
+    </plurals>
+    <string name="v102_removed_some">%1$d von %2$d entfernt; der Ordner erlaubt es vielleicht nicht</string>
+</resources>

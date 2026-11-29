@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.2: tidy up and delete state pictures -->
+<resources>
+    <string name="v102_gallery_hint">Tutte le immagini di stato di questo gioco nella cartella degli stati. Non viene copiato nulla; un\'immagine si elimina solo se lo chiedi.</string>
+    <string name="v102_tidy">Riordina le immagini</string>
+    <plurals name="v102_tidy_question">
+        <item quantity="one">Tenere le %1$d immagini più recenti e rimuoverne %2$d più vecchia? Si elimina solo il file immagine; gli stati restano.</item>
+        <item quantity="other">Tenere le %1$d immagini più recenti e rimuoverne %2$d più vecchie? Si eliminano solo i file immagine; gli stati restano.</item>
+    </plurals>
+    <string name="v102_remove">Rimuovi</string>
+    <string name="v102_delete">Elimina</string>
+    <string name="v102_delete_title">Eliminare questa immagine?</string>
+    <string name="v102_delete_question">%1$s sparisce dalla cartella degli stati. Lo stato resta.</string>
+    <plurals name="v102_removed">
+        <item quantity="one">%1$d immagine rimossa</item>
+        <item quantity="other">%1$d immagini rimosse</item>
+    </plurals>
+    <string name="v102_removed_some">%1$d di %2$d rimosse; forse la cartella non lo consente</string>
+</resources>
