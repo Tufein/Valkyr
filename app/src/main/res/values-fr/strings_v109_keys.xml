@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.9: SFTP key file, SMB guest -->
+<resources>
+    <string name="v109_key_title">Clé privée</string>
+    <string name="v109_key_about">Connectez-vous au serveur SFTP avec un fichier de clé au lieu du mot de passe : choisissez une clé OpenSSH ou PEM sans phrase secrète (RSA ou ECDSA fonctionnent partout). Elle reste sur cet appareil, remplace le mot de passe et n\'entre jamais dans un fichier de sauvegarde.</string>
+    <string name="v109_key_none">Aucune clé choisie</string>
+    <string name="v109_key_in_use">Clé privée utilisée</string>
+    <string name="v109_key_choose">Choisir un fichier</string>
+    <string name="v109_key_bad_file">Cette clé est inutilisable : il faut un fichier de clé privée de 16 Ko au plus, sans phrase secrète.</string>
+    <string name="v109_key_err">La clé privée est inutilisable : elle est peut-être protégée par une phrase secrète ou dans un format que cet appareil ne lit pas. Utilisez une clé RSA ou ECDSA sans phrase secrète.</string>
+</resources>

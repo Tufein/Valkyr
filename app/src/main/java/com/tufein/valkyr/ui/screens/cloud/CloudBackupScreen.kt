@@ -230,9 +230,10 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                         icon = R.drawable.ic_key,
                         title = stringResource(R.string.dav_password),
                         about = stringResource(R.string.v106_about_dav_password),
-                        hint = if (ui.hasPassword) PASSWORD_DOTS else notSet,
+                        hint = if (ui.usesKey) stringResource(R.string.v109_key_in_use) else if (ui.hasPassword) PASSWORD_DOTS else notSet,
                         onClick = { editor = DavEditor.PASSWORD }
                     ) { ActionPill(change, { editor = DavEditor.PASSWORD }) }
+                    if (com.tufein.valkyr.util.SftpTarget.isSftp(ui.server)) SftpKeyRow(ui.usesKey) { viewModel.setPassword(it) }
                     DavRow(
                         icon = R.drawable.ic_folder,
                         title = stringResource(R.string.dav_folder),

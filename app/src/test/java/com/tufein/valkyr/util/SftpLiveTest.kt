@@ -49,4 +49,28 @@ class SftpLiveTest {
         assertTrue(!pinned.exists(connection.rootUrl))
         (pinned.fs as SftpFs).close()
     }
+
+    /** 10.9: with VALKYR_SFTP_KEY (the path of a private key the server accepts for the user) the key logs in, a damaged one is refused. */
+    @Test fun `a private key logs in`() {
+        val keyPath = System.getenv("VALKYR_SFTP_KEY")
+        assumeTrue(url != null && keyPath != null)
+        val key = java.io.File(keyPath!!).readText()
+        val t = target()
+        val learning = SftpFs(t.host, t.port, user, key, pinned = "", learn = true)
+        val store = FsDavStore(learning, t.baseUrl)
+        assertTrue(store.exists(t.baseUrl))
+        val fingerprint = learning.learnedFingerprint!!
+        // Pasted onto one line it still works.
+        val flat = key.trim().replace("\n", " ")
+        assertTrue(FsDavStore(SftpFs(t.host, t.port, user, flat, fingerprint, false), t.baseUrl).exists(t.baseUrl))
+        // A key the server does not know, and a broken one.
+        val other = System.getenv("VALKYR_SFTP_OTHER_KEY")
+        if (other != null) {
+            try { FsDavStore(SftpFs(t.host, t.port, user, java.io.File(other).readText(), fingerprint, false), t.baseUrl).exists(t.baseUrl); fail() } catch (e: DavException) { assertEquals(DavProblem.AUTH, e.problem) }
+        }
+        try {
+            FsDavStore(SftpFs(t.host, t.port, user, "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----", fingerprint, false), t.baseUrl).exists(t.baseUrl); fail()
+        } catch (e: DavException) { assertEquals(DavProblem.AUTH, e.problem); assertEquals(SftpFs.KEY_DETAIL, e.detail) }
+        (store.fs as SftpFs).close()
+    }
 }

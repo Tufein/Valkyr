@@ -50,6 +50,9 @@ class SmbFs(
 
     /** `DOMAIN\user` names a domain; `user@domain` and a plain name are passed as they are. */
     private fun context(): AuthenticationContext {
+        // 10.9: no user name = anonymous, the name "guest" = the guest account; both without a password.
+        if (user.isBlank()) return AuthenticationContext.anonymous()
+        if (user.equals("guest", ignoreCase = true)) return AuthenticationContext.guest()
         val domain = user.substringBefore('\\', "")
         val name = user.substringAfter('\\')
         return AuthenticationContext(name, password.toCharArray(), domain)

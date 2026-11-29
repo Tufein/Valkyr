@@ -2,7 +2,7 @@
 <!-- 10.6: one plain sentence under options, saying what they do -->
 <resources>
     <string name="v106_about_dav_server">Waar Valkyr je back-ups en synchronisatiebestanden bewaart: het adres van je eigen WebDAV-, S3-, SFTP- of SMB-server.</string>
-    <string name="v106_about_dav_user">De accountnaam waarmee Valkyr inlogt. Bij S3 is dit de toegangssleutel.</string>
+    <string name="v106_about_dav_user">De accountnaam waarmee Valkyr inlogt. Bij S3 is dit de toegangssleutel; bij een SMB-share laat je hem leeg, of typ je guest, om zonder account te verbinden.</string>
     <string name="v106_about_dav_password">Het wachtwoord waarmee Valkyr inlogt (bij S3 de geheime sleutel). Het blijft op dit apparaat en komt nooit in een back-upbestand.</string>
     <string name="v106_about_dav_folder">De map op de server waarin alles komt wat Valkyr daar schrijft. Ontbreekt de map, dan wordt ze aangemaakt.</string>
     <string name="v106_about_dav_test">Controleert of het adres en de login werken, voordat je erop vertrouwt.</string>

@@ -44,6 +44,8 @@ data class CloudBackupUi(
     val server: String = "",
     val user: String = "",
     val hasPassword: Boolean = false,
+    /** 10.9: the saved password is an SFTP private key. */
+    val usesKey: Boolean = false,
     val folder: String = WebDavPaths.DEFAULT_FOLDER,
     val trustFingerprint: String = "",
     val hasPassphrase: Boolean = false,
@@ -67,7 +69,8 @@ data class MirrorUi(
     val folder: String = "",
     val records: com.tufein.valkyr.data.local.MirrorRecords = com.tufein.valkyr.data.local.MirrorRecords(),
     val syncDocs: Boolean = false,
-    val syncLibrary: Boolean = false
+    val syncLibrary: Boolean = false,
+    val usesKey: Boolean = false
 ) {
     val configured: Boolean get() = server.isNotBlank()
 }
@@ -117,6 +120,7 @@ class CloudBackupViewModel @Inject constructor(
             server = config.server,
             user = config.user,
             hasPassword = config.password.isNotEmpty(),
+            usesKey = com.tufein.valkyr.util.SftpKey.isKey(config.password),
             folder = config.folder,
             trustFingerprint = config.trustFingerprint,
             hasPassphrase = b.hasPassphrase,
@@ -137,7 +141,7 @@ class CloudBackupViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CloudBackupUi())
 
     val mirror: StateFlow<MirrorUi> = combine(mirrorService.config, mirrorService.records, mirrorService.syncDocs, mirrorService.syncLibrary) { c, r, docs, library ->
-        MirrorUi(c.server, c.user, c.password.isNotEmpty(), c.folder, r, docs, library)
+        MirrorUi(c.server, c.user, c.password.isNotEmpty(), c.folder, r, docs, library, usesKey = com.tufein.valkyr.util.SftpKey.isKey(c.password))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MirrorUi())
 
     private val _mirrorSelected = MutableStateFlow(false)

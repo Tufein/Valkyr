@@ -2,7 +2,7 @@
 <!-- 10.6: one plain sentence under options, saying what they do -->
 <resources>
     <string name="v106_about_dav_server">Where Valkyr keeps your backups and sync files: the address of your own WebDAV, S3, SFTP or SMB server.</string>
-    <string name="v106_about_dav_user">The account name Valkyr logs in with. For S3 this is the access key.</string>
+    <string name="v106_about_dav_user">The account name Valkyr logs in with. For S3 this is the access key; for an SMB share leave it empty, or type guest, to connect without an account.</string>
     <string name="v106_about_dav_password">The password Valkyr logs in with (for S3 the secret key). It stays on this device and is never put in a backup file.</string>
     <string name="v106_about_dav_folder">The folder on the server that holds everything Valkyr writes there. It is created when it is missing.</string>
     <string name="v106_about_dav_test">Checks that the address and login work before you rely on them.</string>

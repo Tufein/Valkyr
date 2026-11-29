@@ -45,7 +45,7 @@ object CloudMessages {
     fun isTransient(error: Throwable): Boolean = CloudErrors.isTransient(error)
 
     private fun forProblem(context: Context, problem: DavProblem, code: Int, detail: String?): String = when (problem) {
-        DavProblem.AUTH -> context.getString(R.string.dav_err_auth)
+        DavProblem.AUTH -> context.getString(if (detail == SftpFs.KEY_DETAIL) R.string.v109_key_err else R.string.dav_err_auth)
         DavProblem.DIGEST_ONLY -> context.getString(R.string.dav_err_digest)
         DavProblem.FORBIDDEN -> context.getString(R.string.dav_err_forbidden)
         DavProblem.NOT_FOUND -> context.getString(R.string.dav_err_not_found)

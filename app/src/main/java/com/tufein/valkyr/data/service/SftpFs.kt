@@ -15,6 +15,7 @@ import com.tufein.valkyr.util.DavException
 import com.tufein.valkyr.util.DavProblem
 import com.tufein.valkyr.util.FsEntry
 import com.tufein.valkyr.util.RemoteFs
+import com.tufein.valkyr.util.SftpKey
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -27,7 +28,7 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * 10.4: SFTP as a [RemoteFs], with password login. The server's host key is pinned: [pinned] is the SHA-256 (hex) of the
+ * 10.4: SFTP as a [RemoteFs], with password or private-key login (10.9: a key text in the password slot, see [SftpKey]). The server's host key is pinned: [pinned] is the SHA-256 (hex) of the
  * key the user's first successful connection test saw; every later connection must present exactly that key. With
  * nothing pinned a key is only accepted while [learn] is on (the connection test), and is then offered through
  * [learnedFingerprint] to be saved; a background run never trusts an unknown key. One connection is kept for a
@@ -84,12 +85,21 @@ class SftpFs(
         channel?.takeIf { it.isConnected && session?.isConnected == true }?.let { return it }
         closeNow()
         try {
-            val s = JSch().getSession(user, host, port)
-            s.setPassword(password)
-            s.userInfo = Login(password)
+            val jsch = JSch()
+            val key = if (SftpKey.isKey(password)) SftpKey.normalize(password) else null
+            if (SftpKey.isKey(password) && (key == null || SftpKey.looksEncrypted(password))) throw DavException(DavProblem.AUTH, 0, KEY_DETAIL)
+            if (key != null) {
+                try { jsch.addIdentity("valkyr", key, null, null) } catch (e: JSchException) { throw DavException(DavProblem.AUTH, 0, KEY_DETAIL) }
+                if (jsch.identityNames.isEmpty()) throw DavException(DavProblem.AUTH, 0, KEY_DETAIL)
+            }
+            val s = jsch.getSession(user, host, port)
+            if (key == null) {
+                s.setPassword(password)
+                s.userInfo = Login(password)
+            }
             s.setHostKeyRepository(Pin())
             s.setConfig("StrictHostKeyChecking", "yes")
-            s.setConfig("PreferredAuthentications", "password,keyboard-interactive")
+            s.setConfig("PreferredAuthentications", if (key != null) "publickey" else "password,keyboard-interactive")
             s.timeout = READ_TIMEOUT_MS
             s.setServerAliveInterval(15_000)
             s.connect(CONNECT_TIMEOUT_MS)
@@ -241,6 +251,9 @@ class SftpFs(
     companion object {
         /** What a [DavException] with problem TLS carries when the host key is not the pinned one (or none is pinned). */
         const val HOST_KEY_DETAIL = "host key"
+
+        /** 10.9: the private key could not be used (passphrase, or a format this device cannot read). */
+        const val KEY_DETAIL = "private key"
 
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 30_000

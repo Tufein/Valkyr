@@ -40,4 +40,17 @@ class SmbLiveTest {
         try { FsDavStore(SmbFs(t.host, t.port, t.share, user, pass + "x"), t.baseUrl).exists(t.baseUrl); fail() } catch (e: DavException) { assertEquals(DavProblem.AUTH, e.problem) }
         try { FsDavStore(SmbFs(t.host, t.port, "nosuchshare", user, pass), t.baseUrl).exists(t.baseUrl); fail() } catch (e: DavException) { assertEquals(DavProblem.NOT_FOUND, e.problem) }
     }
+
+    /** 10.9: with VALKYR_SMB_GUEST_URL (a share that lets guests in) an empty user name and "guest" connect without a password. */
+    @Test fun `a share that allows guests is reached without an account`() {
+        val guestUrl = System.getenv("VALKYR_SMB_GUEST_URL")
+        assumeTrue(guestUrl != null)
+        val t = SmbTarget.parse(guestUrl)!!
+        for (name in listOf("", "guest", "Guest")) {
+            val fs = SmbFs(t.host, t.port, t.share, name, "")
+            val store = FsDavStore(fs, t.baseUrl)
+            assertTrue("user '$name'", store.exists(t.baseUrl))
+            fs.close()
+        }
+    }
 }

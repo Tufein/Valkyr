@@ -2,7 +2,7 @@
 <!-- 10.6: one plain sentence under options, saying what they do -->
 <resources>
     <string name="v106_about_dav_server">Où Valkyr range vos sauvegardes et fichiers de synchronisation : l\'adresse de votre propre serveur WebDAV, S3, SFTP ou SMB.</string>
-    <string name="v106_about_dav_user">Le nom de compte avec lequel Valkyr se connecte. Pour S3, c\'est la clé d\'accès.</string>
+    <string name="v106_about_dav_user">Le nom de compte avec lequel Valkyr se connecte. Pour S3, c\'est la clé d\'accès ; pour un partage SMB, laissez vide ou tapez guest pour vous connecter sans compte.</string>
     <string name="v106_about_dav_password">Le mot de passe avec lequel Valkyr se connecte (pour S3, la clé secrète). Il reste sur cet appareil et n\'entre jamais dans un fichier de sauvegarde.</string>
     <string name="v106_about_dav_folder">Le dossier du serveur qui contient tout ce que Valkyr y écrit. Il est créé s\'il manque.</string>
     <string name="v106_about_dav_test">Vérifie que l\'adresse et la connexion fonctionnent avant que vous vous y fiiez.</string>

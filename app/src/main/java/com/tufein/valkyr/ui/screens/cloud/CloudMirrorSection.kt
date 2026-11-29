@@ -97,9 +97,10 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
             icon = R.drawable.ic_key,
             title = stringResource(R.string.dav_password),
             about = stringResource(R.string.v106_about_dav_password),
-            hint = if (ui.hasPassword) "••••••••" else notSet,
+            hint = if (ui.usesKey) stringResource(R.string.v109_key_in_use) else if (ui.hasPassword) "••••••••" else notSet,
             onClick = { editor = MirrorEditor.PASSWORD }
         ) { ActionPill(change, { editor = MirrorEditor.PASSWORD }) }
+        if (com.tufein.valkyr.util.SftpTarget.isSftp(ui.server)) SftpKeyRow(ui.usesKey) { viewModel.setMirrorPassword(it) }
         DavRow(
             icon = R.drawable.ic_folder,
             title = stringResource(R.string.dav_folder),

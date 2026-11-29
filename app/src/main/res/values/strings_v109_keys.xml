@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.9: SFTP key file, SMB guest -->
+<resources>
+    <string name="v109_key_title">Private key</string>
+    <string name="v109_key_about">Log in to the SFTP server with a key file instead of the password: choose an OpenSSH or PEM key without passphrase (RSA or ECDSA work everywhere). It stays on this device, replaces the password and is never put in a backup file.</string>
+    <string name="v109_key_none">No key chosen</string>
+    <string name="v109_key_in_use">Private key in use</string>
+    <string name="v109_key_choose">Choose file</string>
+    <string name="v109_key_bad_file">That is not a usable key: it has to be a private key file of at most 16 KB, without passphrase.</string>
+    <string name="v109_key_err">The private key cannot be used: it may be protected by a passphrase or be in a format this device cannot read. Use an RSA or ECDSA key without passphrase.</string>
+</resources>
