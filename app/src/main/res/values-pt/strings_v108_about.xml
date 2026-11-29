@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.8: what the controls of a source row do -->
+<resources>
+    <string name="v108_about_source">O interruptor usa esta fonte em análises, pesquisas e transferências; o lápis muda o endereço; o lixo remove-a.</string>
+</resources>

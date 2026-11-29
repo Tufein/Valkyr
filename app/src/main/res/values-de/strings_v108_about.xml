@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10.8: what the controls of a source row do -->
+<resources>
+    <string name="v108_about_source">Der Schalter nutzt diese Quelle bei Scans, Suchen und Downloads; der Stift ändert die Adresse; der Papierkorb entfernt sie.</string>
+</resources>

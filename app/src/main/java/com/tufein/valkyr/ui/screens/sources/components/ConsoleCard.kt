@@ -411,6 +411,11 @@ private fun UrlItem(
                     Pill(text, tone = if (demoted) PillTone.Warning else PillTone.Info, icon = R.drawable.ic_arrow_down)
                 }
             }
+            Text(
+                text = stringResource(R.string.v108_about_source),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant
+            )
             if (!enabled) {
                 Text(
                     text = stringResource(R.string.sources_url_disabled),
