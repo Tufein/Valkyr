@@ -11,6 +11,8 @@
     <string name="recovery_resume">Reprendre</string>
     <string name="recovery_purge">Supprimer définitivement</string>
     <string name="recovery_purge_warning">Les copies de récupération seront supprimées définitivement. Cette action est irréversible.</string>
+    <string name="recovery_empty_trash">Vider la corbeille</string>
+    <string name="recovery_empty_trash_warning">Les %1$d copies de récupération (%2$s) seront supprimées définitivement. Cette action est irréversible.</string>
     <string name="recovery_days">Conserver %1$d jours</string>
     <string name="recovery_automatic">Vider automatiquement les éléments expirés à l’ouverture de Valkyr. Désactivé par défaut.</string>
     <string name="recovery_share">Partager le rapport d’actions</string>

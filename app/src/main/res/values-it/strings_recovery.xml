@@ -11,6 +11,8 @@
     <string name="recovery_resume">Riprendi</string>
     <string name="recovery_purge">Elimina definitivamente</string>
     <string name="recovery_purge_warning">Le copie di ripristino verranno eliminate definitivamente. Non si può annullare.</string>
+    <string name="recovery_empty_trash">Svuota il cestino</string>
+    <string name="recovery_empty_trash_warning">Le %1$d copie di ripristino (%2$s) verranno eliminate definitivamente. Non si può annullare.</string>
     <string name="recovery_days">Conserva per %1$d giorni</string>
     <string name="recovery_automatic">Svuota gli elementi scaduti all’apertura di Valkyr. Disattivato inizialmente.</string>
     <string name="recovery_share">Condividi rapporto operazioni</string>

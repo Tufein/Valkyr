@@ -62,6 +62,23 @@ class SafRecoveryTest {
         assertEquals("original",StorageHelper.readText(context,source.findFile("Game.gba")!!))
         assertEquals("save progress",StorageHelper.readText(context,save))
     }
+    @Test fun emptyAllDeletesEveryTrashCopyAndRemovesTheTrashFolder() = fixture { source, _, copier ->
+        val first = write(source, "First.gba", "first")
+        val second = write(source, "Second.gba", "second")
+        val history = OperationHistoryService(context)
+        val trash = TrashService(context, copier, history, StorageMoveGate(), ActionLogService(context))
+        val title = "empty-${UUID.randomUUID()}"
+        assertEquals(1, trash.move(listOf(RemovalFile(first.uri.toString(), source.uri.toString(), "First.gba", 5)), title))
+        assertEquals(1, trash.move(listOf(RemovalFile(second.uri.toString(), source.uri.toString(), "Second.gba", 6)), title))
+        val operations = history.entries.value.filter { it.kind == "trash" && it.phase == "stored" && it.title == title }
+        assertEquals(2, operations.size)
+        assertEquals(2, trash.emptyAll(operations.map { it.id }))
+        assertNull(source.findFile("First.gba"))
+        assertNull(source.findFile("Second.gba"))
+        assertNull(source.findFile(".dogmatix-trash"))
+        assertTrue(history.entries.value.filter { it.id in operations.map { op -> op.id } }.all { it.phase == "done" })
+    }
+
     @Test fun nestedExplorerTrashRestoresSameNamedFilesToTheirOwnFolders() = fixture { source, _, copier ->
         val one = requireNotNull(source.createDirectory("one"))
         val two = requireNotNull(source.createDirectory("two"))

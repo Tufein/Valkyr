@@ -11,6 +11,8 @@
     <string name="recovery_resume">Hervatten</string>
     <string name="recovery_purge">Definitief verwijderen</string>
     <string name="recovery_purge_warning">Dit verwijdert de herstelkopieën definitief. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="recovery_empty_trash">Prullenbak leegmaken</string>
+    <string name="recovery_empty_trash_warning">Dit verwijdert alle %1$d herstelkopieën (%2$s) definitief. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="recovery_days">%1$d dagen bewaren</string>
     <string name="recovery_automatic">Verlopen prullenbak automatisch legen bij het openen van Valkyr. Standaard uit.</string>
     <string name="recovery_share">Actierapport delen</string>

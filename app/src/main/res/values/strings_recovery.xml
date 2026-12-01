@@ -11,6 +11,8 @@
     <string name="recovery_resume">Resume</string>
     <string name="recovery_purge">Delete permanently</string>
     <string name="recovery_purge_warning">This removes the recovery copies permanently. It cannot be undone.</string>
+    <string name="recovery_empty_trash">Empty trash</string>
+    <string name="recovery_empty_trash_warning">This permanently deletes all %1$d recovery copies (%2$s). It cannot be undone.</string>
     <string name="recovery_days">Keep for %1$d days</string>
     <string name="recovery_automatic">Automatically empty expired trash when Valkyr opens. Off by default.</string>
     <string name="recovery_share">Share action report</string>

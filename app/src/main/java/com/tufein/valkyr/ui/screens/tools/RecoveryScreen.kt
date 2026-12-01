@@ -36,6 +36,8 @@ sealed interface RecoveryConfirmation {
     data class Operation(val preview: OperationRestorePreview) : RecoveryConfirmation
     data class Replacement(val preview: ReplacementRestorePreview) : RecoveryConfirmation
     data class Save(val preview: LocalSafetyRestorePreview) : RecoveryConfirmation
+    /** Everything the Recovery screen would delete at once, with the profile it was counted in. */
+    data class EmptyTrash(val profileId: String, val ids: List<String>, val count: Int, val bytes: Long) : RecoveryConfirmation
 }
 
 @HiltViewModel
@@ -111,11 +113,23 @@ class RecoveryViewModel @Inject constructor(
     private fun inspect(preview: suspend () -> RecoveryConfirmation) = runAction { confirmation.value = preview() }
     fun dismissConfirmation() { confirmation.value = null }
 
+    /** Preview emptying every trash operation in the current profile. */
+    fun emptyTrash() {
+        if (busy.value) return
+        val current = snapshot.value
+        val trash = current.operations.filter { it.kind == "trash" && it.phase in setOf("stored", "purging") }
+        if (trash.isEmpty()) return
+        confirmation.value = RecoveryConfirmation.EmptyTrash(
+            current.profileId, trash.map { it.id }, trash.size, trash.sumOf { op -> op.files.sumOf { it.bytes } }
+        )
+    }
+
     fun confirm() {
         val selected = confirmation.value ?: return
         confirmation.value = null
         when (selected) {
             is RecoveryConfirmation.Operation -> performOperation(selected.preview)
+            is RecoveryConfirmation.EmptyTrash -> performEmptyTrash(selected)
             else -> runAction {
                 when (selected) {
                     is RecoveryConfirmation.Replacement -> hub.restoreReplacement(selected.preview)
@@ -184,6 +198,22 @@ class RecoveryViewModel @Inject constructor(
             finally { busy.value = false }
         }
     }
+    private fun performEmptyTrash(selected: RecoveryConfirmation.EmptyTrash) {
+        runAction {
+            appSettings.withActiveProfile(selected.profileId) {
+                val fresh = hub.snapshot()
+                check(fresh.profileId == selected.profileId && hub.isCurrent(fresh)) { "Recovery changed; retry" }
+                val wanted = selected.ids.toSet()
+                val ids = fresh.operations
+                    .filter { it.id in wanted && it.kind == "trash" && it.phase in setOf("stored", "purging") }
+                    .map { it.id }
+                if (ids.isNotEmpty()) trash.emptyAll(ids)
+            }
+            library.requestRefresh()
+            load()
+        }
+    }
+
     private fun getContext() = context
 }
 
@@ -204,6 +234,7 @@ fun RecoveryScreen(viewModel: RecoveryViewModel = hiltViewModel(), onNavigate: (
     var days by remember { mutableIntStateOf(viewModel.trash.retentionDays) }
     var automatic by remember { mutableStateOf(viewModel.trash.autoClean) }
     val trashBytes = entries.filter { it.kind == "trash" && it.phase != "done" }.sumOf { op -> op.files.sumOf { it.bytes } }
+    val trashCount = entries.count { it.kind == "trash" && it.phase in setOf("stored", "purging") }
     confirmation?.let { RecoveryPreviewDialog(it, viewModel::confirm, viewModel::dismissConfirmation) }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { ScreenTitle(stringResource(R.string.road28_recovery_title), icon = R.drawable.ic_history) }
@@ -243,7 +274,17 @@ fun RecoveryScreen(viewModel: RecoveryViewModel = hiltViewModel(), onNavigate: (
                 if (!busy) ActionPill(stringResource(R.string.road28_recovery_preview), { viewModel.action(copy) }, icon = R.drawable.ic_restore)
             }
         }
-        item { Text(stringResource(R.string.recovery_space, formatBytes(trashBytes)), style = MaterialTheme.typography.bodyLarge) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.recovery_space, formatBytes(trashBytes)), style = MaterialTheme.typography.bodyLarge)
+                if (trashCount > 0 && !busy) {
+                    ActionPill(
+                        stringResource(R.string.recovery_empty_trash), viewModel::emptyTrash,
+                        icon = R.drawable.ic_trash, tone = ActionTone.Danger
+                    )
+                }
+            }
+        }
         if (loaded && snapshot.profileId.isBlank()) item { Text(stringResource(R.string.v107_about_recovery), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         item {
             if (loaded && snapshot.profileId.isBlank()) {
@@ -304,12 +345,16 @@ fun RecoveryScreen(viewModel: RecoveryViewModel = hiltViewModel(), onNavigate: (
 private fun RecoveryPreviewDialog(pending: RecoveryConfirmation, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val cancelFocus = rememberInitialFocus()
     val purging = pending is RecoveryConfirmation.Operation && pending.preview.purge
+    val emptying = pending is RecoveryConfirmation.EmptyTrash
     val moving = pending is RecoveryConfirmation.Operation && pending.preview.operation.kind in setOf("library_move", "smart_move")
     AlertDialog(modifier = Modifier.closeOnGamepadB(onDismiss), onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (purging) R.string.recovery_purge else R.string.road28_recovery_preview)) },
+        title = { Text(stringResource(if (emptying) R.string.recovery_empty_trash else if (purging) R.string.recovery_purge else R.string.road28_recovery_preview)) },
         text = {
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (pending) {
+                    is RecoveryConfirmation.EmptyTrash -> {
+                        Text(stringResource(R.string.recovery_empty_trash_warning, pending.count, formatBytes(pending.bytes)))
+                    }
                     is RecoveryConfirmation.Operation -> {
                         Text(stringResource(if (purging) R.string.recovery_purge_warning else R.string.road28_recovery_keep_current))
                         if (moving) {
@@ -340,6 +385,6 @@ private fun RecoveryPreviewDialog(pending: RecoveryConfirmation, onConfirm: () -
                 }
             }
         },
-        confirmButton = { DialogButton(stringResource(if (purging) R.string.recovery_purge else if (moving) R.string.recovery_resume else R.string.recovery_restore), onConfirm) },
+        confirmButton = { DialogButton(stringResource(if (emptying) R.string.recovery_empty_trash else if (purging) R.string.recovery_purge else if (moving) R.string.recovery_resume else R.string.recovery_restore), onConfirm) },
         dismissButton = { DialogButton(stringResource(R.string.dialog_cancel), onDismiss, initialFocus = cancelFocus) })
 }

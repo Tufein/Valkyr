@@ -11,6 +11,8 @@
     <string name="recovery_resume">Reanudar</string>
     <string name="recovery_purge">Eliminar definitivamente</string>
     <string name="recovery_purge_warning">Se eliminarán definitivamente las copias de recuperación. No se puede deshacer.</string>
+    <string name="recovery_empty_trash">Vaciar la papelera</string>
+    <string name="recovery_empty_trash_warning">Se eliminarán definitivamente las %1$d copias de recuperación (%2$s). No se puede deshacer.</string>
     <string name="recovery_days">Conservar %1$d días</string>
     <string name="recovery_automatic">Vaciar los elementos caducados al abrir Valkyr. Desactivado por defecto.</string>
     <string name="recovery_share">Compartir informe de acciones</string>

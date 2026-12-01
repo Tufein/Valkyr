@@ -2,9 +2,11 @@ package com.tufein.valkyr.data.service
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.documentfile.provider.DocumentFile
 import com.tufein.valkyr.util.ActionKind
 import com.tufein.valkyr.util.ActionReason
+import com.tufein.valkyr.util.DiskDir
 import com.tufein.valkyr.util.DiskScanner
 import com.tufein.valkyr.util.StorageHelper
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -114,6 +116,7 @@ class TrashService @Inject constructor(
                 check(copier.mayRemove(source.uri, target.uri, receipt.hash))
                 check(source.delete()) { "Restored, but backup cleanup failed" }
             }
+            cleanupTrashFolders(operation)
             history.put(operation.copy(phase = "done"))
             // The log's writer fills in the game's console and file name from the removal line.
             actionLog.record(
@@ -160,11 +163,33 @@ class TrashService @Inject constructor(
     }
 
     /** Permanent purge: called only after explicit confirmation, or the opt-in retention policy. */
-    suspend fun purge(id: String): Unit = purge(id, ActionReason.BY_USER)
+    suspend fun purge(id: String) { purge(id, ActionReason.BY_USER) }
+
+    /** Empty every trash operation in [ids] that is still stored, as one confirmed action. Returns how many went. */
+    suspend fun emptyAll(ids: Collection<String>): Int = withContext(Dispatchers.IO) {
+        val operations = ids.distinct().mapNotNull { id ->
+            history.get(id)?.takeIf { it.kind == "trash" && it.phase in setOf("stored", "purging") }
+        }
+        var done = 0
+        var folded = 0
+        var foldedBytes = 0L
+        try {
+            for (operation in operations) {
+                val record = done < EMPTY_LINES
+                if (purge(operation.id, ActionReason.BY_USER, record = record)) {
+                    if (!record) { folded++; foldedBytes += operation.files.sumOf { it.bytes } }
+                    done++
+                }
+            }
+        } finally {
+            if (folded > 0) actionLog.record(ActionKind.PURGED, reason = ActionReason.BY_USER, count = folded, bytes = foldedBytes)
+        }
+        done
+    }
 
     /** [reason]: [ActionReason.BY_USER] or [ActionReason.EXPIRED], for the action history; [record] false leaves the line to a summary. */
-    private suspend fun purge(id: String, reason: String, record: Boolean = true): Unit = withContext(Dispatchers.IO) { gate.lock.withLock {
-        val operation = history.get(id)?.takeIf { it.kind == "trash" && it.phase in setOf("stored", "purging") } ?: return@withLock
+    private suspend fun purge(id: String, reason: String, record: Boolean = true): Boolean = withContext(Dispatchers.IO) { gate.lock.withLock {
+        val operation = history.get(id)?.takeIf { it.kind == "trash" && it.phase in setOf("stored", "purging") } ?: return@withLock false
         history.put(operation.copy(phase = "purging"))
         for (receipt in operation.files) {
             val target = DocumentFile.fromSingleUri(context, Uri.parse(receipt.target)) ?: error("Trash unavailable")
@@ -173,13 +198,39 @@ class TrashService @Inject constructor(
                 check(target.delete()) { "Trash could not be emptied" }
             }
         }
+        // Before the receipt loses the paths it needs: an emptied trash should not leave folders behind.
+        cleanupTrashFolders(operation)
         history.put(operation.copy(phase = "done"))
-        if (!record) return@withLock
+        if (!record) return@withLock true
         // The log's writer fills in the game's console and file name from the removal line (Download again needs them).
         actionLog.record(
             ActionKind.PURGED, operation.title, opId = id, reason = reason, count = operation.files.size, bytes = operation.files.sumOf { it.bytes }
         )
+        true
     } }
+
+    /** Delete the now-empty `.dogmatix-trash/<operation>` trees, and the trash root when it is empty too. */
+    private fun cleanupTrashFolders(operation: LibraryOperation) {
+        for (parent in operation.files.map { it.parent }.distinct()) {
+            runCatching {
+                val root = StorageHelper.getDocumentFile(context, parent) ?: return@runCatching
+                val trash = root.findFile(".dogmatix-trash") ?: return@runCatching
+                val dir = DiskScanner.dirOf(trash.uri) ?: return@runCatching
+                deleteEmptyTree(dir)
+            }.onFailure { Log.w("Valkyr", "Trash folder cleanup failed: ${it.javaClass.simpleName}") }
+        }
+    }
+
+    /** True only when [dir] and every empty child could be removed; a strict listing guards against hidden files. */
+    private fun deleteEmptyTree(dir: DiskDir): Boolean {
+        val entries = DiskScanner.listOrNull(context, dir, strict = true) ?: return false
+        for (entry in entries) {
+            if (entry.isDirectory) deleteEmptyTree(DiskScanner.dirOf(dir, entry))
+        }
+        val left = DiskScanner.listOrNull(context, dir, strict = true) ?: return false
+        if (left.isNotEmpty()) return false
+        return DiskScanner.delete(context, DiskScanner.uriOf(dir))
+    }
 
     suspend fun cleanExpired() {
         if (!autoClean) return
@@ -200,6 +251,7 @@ class TrashService @Inject constructor(
 
     private companion object {
         const val EXPIRED_LINES = 8
+        const val EMPTY_LINES = 8
         fun safePath(path: String): Boolean = path.isNotBlank() && !path.contains('\\') &&
             path.split('/').all { it.isNotBlank() && it !in setOf(".", "..", ".dogmatix-trash") }
     }

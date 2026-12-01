@@ -11,6 +11,8 @@
     <string name="recovery_resume">Fortsetzen</string>
     <string name="recovery_purge">Endgültig löschen</string>
     <string name="recovery_purge_warning">Die Sicherungskopien werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="recovery_empty_trash">Papierkorb leeren</string>
+    <string name="recovery_empty_trash_warning">Alle %1$d Sicherungskopien (%2$s) werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
     <string name="recovery_days">%1$d Tage behalten</string>
     <string name="recovery_automatic">Abgelaufene Papierkorbeinträge beim Öffnen von Valkyr automatisch löschen. Standardmäßig aus.</string>
     <string name="recovery_share">Aktionsbericht teilen</string>
