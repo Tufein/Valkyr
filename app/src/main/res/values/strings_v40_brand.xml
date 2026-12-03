@@ -5,6 +5,7 @@
     <string name="brand40_about_subtitle">Version, project page and credits</string>
     <string name="brand40_about_tagline">Find, download and organise retro games on your phone or handheld.</string>
     <string name="brand40_about_made_by">Made by Tufein. Questions, ideas and problems are welcome on GitHub.</string>
+    <string name="brand40_about_lineage">Project lineage: Milou, originally by Santiago Fernández (@santiifm) → Dogmatix, forked and continued by Rafa Cortina (@cortinadev) → Valkyr, maintained by Tufein.</string>
     <string name="brand40_link_project">Project page</string>
     <string name="brand40_link_issues">Report an issue</string>
     <string name="brand40_libraries_title">Open-source libraries and fonts</string>

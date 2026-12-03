@@ -23,7 +23,7 @@ The app includes no games. **Sources → More romsets** offers optional free con
 
 *The screenshots use made-up game titles and empty placeholder files.*
 
-**Latest release: [11.1.0](https://github.com/Tufein/Valkyr/releases/tag/v11.1.0)** (Android build 113).
+**Latest release: [11.2.0](https://github.com/Tufein/Valkyr/releases/tag/v11.2.0)** (Android build 114).
 
 Until 3.9.0 the app was called Dogmatix+. Valkyr 6.0.0 has its own app id, so it installs next to the old app: use *Settings → Back up* in the old app and *Restore backup* in Valkyr, then remove the old app.
 
@@ -159,7 +159,7 @@ Everything also works by touch. The hints only show while a controller is connec
 
 ## Credits
 
-Valkyr is made by [Tufein](https://github.com/Tufein). It is built with these open-source projects and data sources:
+Milou was originally created by [Santiago Fernández (@santiifm)](https://github.com/santiifm). Dogmatix forked Milou and was continued by [Rafa Cortina (@cortinadev)](https://github.com/cortinadev). Valkyr is maintained by [Tufein](https://github.com/Tufein). It is built with these open-source projects and data sources:
 
 | What | Used for |
 |---|---|
@@ -177,8 +177,8 @@ This app is for educational purposes only. You are responsible for making sure y
 
 ## License
 
-Valkyr is released under the [GPL-3.0-or-later](LICENSE). The app ships no games; bundled libraries,
-data sources and romsets keep their own licenses (see [Credits](#credits)).
+No explicit license is declared for Valkyr itself. The app ships no games; bundled libraries, data
+sources and romsets keep their own licenses (see [Credits](#credits)).
 
 ## Security
 

@@ -23,7 +23,7 @@ Valkyr mantiene una gran lista, con buscador, de los juegos de las fuentes que *
 
 *Las capturas de pantalla usan títulos de juegos inventados y archivos vacíos de relleno. Las capturas muestran la app en inglés.*
 
-**Última versión: [11.1.0](https://github.com/Tufein/Valkyr/releases/tag/v11.1.0)** (build de Android 113).
+**Última versión: [11.2.0](https://github.com/Tufein/Valkyr/releases/tag/v11.2.0)** (build de Android 114).
 
 Hasta la 3.9.0 la app se llamaba Dogmatix+. Valkyr 6.0.0 tiene su propio ID de aplicación y se instala junto a la app antigua: usa *Ajustes → Copia de seguridad* en la app antigua y *Restaurar copia* en Valkyr, y luego elimina la app antigua.
 
@@ -159,7 +159,7 @@ Todo funciona también con la pantalla táctil. Las ayudas solo se muestran mien
 
 ## Créditos
 
-Valkyr está hecho por [Tufein](https://github.com/Tufein). Se basa en estos proyectos de código abierto y fuentes de datos:
+Milou fue creado originalmente por [Santiago Fernández (@santiifm)](https://github.com/santiifm). Dogmatix fue una bifurcación de Milou que [Rafa Cortina (@cortinadev)](https://github.com/cortinadev) continuó. Valkyr lo mantiene [Tufein](https://github.com/Tufein). Se basa en estos proyectos de código abierto y fuentes de datos:
 
 | Qué | Para qué |
 |---|---|
@@ -177,7 +177,7 @@ Esta app es solo para fines educativos. Eres responsable de asegurarte de que ti
 
 ## Licencia
 
-Valkyr se publica bajo [GPL-3.0-or-later](LICENSE). La app no incluye juegos; las bibliotecas, fuentes de datos y romsets incluidos mantienen sus propias licencias (ver [Créditos](#credits)).
+Valkyr no tiene una licencia explícita declarada. La app no incluye juegos; las bibliotecas, fuentes de datos y romsets incluidos mantienen sus propias licencias (ver [Créditos](#credits)).
 
 ## Seguridad
 

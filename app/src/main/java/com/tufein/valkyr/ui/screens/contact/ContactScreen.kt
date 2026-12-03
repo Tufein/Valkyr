@@ -168,6 +168,11 @@ private fun AppCard(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Text(
+            stringResource(R.string.brand40_about_lineage),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Spacer(Modifier.height(8.dp))
         LinkRow(CreditLink(R.drawable.ic_github, stringResource(R.string.brand40_link_project), PROJECT_URL, PROJECT_URL.removePrefix("https://")))
         LinkRow(CreditLink(R.drawable.ic_bug, stringResource(R.string.brand40_link_issues), "$PROJECT_URL/issues", "GitHub Issues"))
