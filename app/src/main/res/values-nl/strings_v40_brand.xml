@@ -6,6 +6,7 @@
     <string name="brand40_about_tagline">Retrogames vinden, downloaden en ordenen op je telefoon of handheld.</string>
     <string name="brand40_about_made_by">Gemaakt door Tufein. Vragen, ideeën en problemen zijn welkom op GitHub.</string>
     <string name="brand40_about_lineage">Projectgeschiedenis: Milou, oorspronkelijk van Santiago Fernández (@santiifm) → Dogmatix, geforkt en voortgezet door Rafa Cortina (@cortinadev) → Valkyr, onderhouden door Tufein.</string>
+    <string name="brand40_about_rights">Elke bijdrager behoudt het auteursrecht op het eigen werk: Milou — Santiago Fernández en andere bijdragers; Dogmatix — Rafa Cortina en andere bijdragers; Valkyr — Tufein en andere bijdragers. Voor overgenomen code is geen opensourcelicentie vermeld; deze credits geven geen toestemming tot hergebruik.</string>
     <string name="brand40_link_project">Projectpagina</string>
     <string name="brand40_link_issues">Probleem melden</string>
     <string name="brand40_libraries_title">Opensourcebibliotheken en lettertypen</string>

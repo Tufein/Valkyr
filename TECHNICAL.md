@@ -268,7 +268,7 @@ This app is for educational purposes only. Users are responsible for ensuring th
 
 ## Credits
 
-Valkyr is made by [Tufein](https://github.com/Tufein).
+Valkyr is maintained by [Tufein](https://github.com/Tufein) and builds on Milou, originally created by [Santiago Fernández (@santiifm)](https://github.com/santiifm), and Dogmatix, the Milou fork continued by [Rafa Cortina (@cortinadev)](https://github.com/cortinadev). For copyright attribution and the licensing status of inherited code, see [COPYRIGHT.md](COPYRIGHT.md).
 
 | Project | Used for |
 |---|---|

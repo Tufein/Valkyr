@@ -6,6 +6,7 @@
     <string name="brand40_about_tagline">Retro-Spiele finden, herunterladen und ordnen – auf deinem Handy oder Handheld.</string>
     <string name="brand40_about_made_by">Entwickelt von Tufein. Fragen, Ideen und Probleme sind auf GitHub willkommen.</string>
     <string name="brand40_about_lineage">Projektgeschichte: Milou, ursprünglich von Santiago Fernández (@santiifm) → Dogmatix, von Rafa Cortina (@cortinadev) geforkt und weitergeführt → Valkyr, gepflegt von Tufein.</string>
+    <string name="brand40_about_rights">Das Urheberrecht an den jeweiligen Beiträgen bleibt bei den Beitragenden: Milou — Santiago Fernández und weitere Beitragende; Dogmatix — Rafa Cortina und weitere Beitragende; Valkyr — Tufein und weitere Beitragende. Für übernommenen Code ist keine Open-Source-Lizenz angegeben; diese Nennung erlaubt keine Wiederverwendung.</string>
     <string name="brand40_link_project">Projektseite</string>
     <string name="brand40_link_issues">Problem melden</string>
     <string name="brand40_libraries_title">Open-Source-Bibliotheken und Schriften</string>

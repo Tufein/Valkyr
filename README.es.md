@@ -23,7 +23,7 @@ Valkyr mantiene una gran lista, con buscador, de los juegos de las fuentes que *
 
 *Las capturas de pantalla usan títulos de juegos inventados y archivos vacíos de relleno. Las capturas muestran la app en inglés.*
 
-**Última versión: [11.2.0](https://github.com/Tufein/Valkyr/releases/tag/v11.2.0)** (build de Android 114).
+**Última versión: [11.3.0](https://github.com/Tufein/Valkyr/releases/tag/v11.3.0)** (build de Android 115).
 
 Hasta la 3.9.0 la app se llamaba Dogmatix+. Valkyr 6.0.0 tiene su propio ID de aplicación y se instala junto a la app antigua: usa *Ajustes → Copia de seguridad* en la app antigua y *Restaurar copia* en Valkyr, y luego elimina la app antigua.
 
@@ -161,9 +161,11 @@ Todo funciona también con la pantalla táctil. Las ayudas solo se muestran mien
 
 Milou fue creado originalmente por [Santiago Fernández (@santiifm)](https://github.com/santiifm). Dogmatix fue una bifurcación de Milou que [Rafa Cortina (@cortinadev)](https://github.com/cortinadev) continuó. Valkyr lo mantiene [Tufein](https://github.com/Tufein). Se basa en estos proyectos de código abierto y fuentes de datos:
 
+Los derechos de autor de cada contribución pertenecen a su autor: Santiago Fernández y otros colaboradores de Milou; Rafa Cortina y otros colaboradores de Dogmatix; y Tufein y otros colaboradores de Valkyr. Estos créditos no conceden derechos para reutilizar el código heredado. Consulta [COPYRIGHT.md](COPYRIGHT.md) para conocer la procedencia y el estado de las licencias.
+
 | Qué | Para qué |
 |---|---|
-| [Jetpack Compose / AndroidX](https://developer.android.com/jetpack/androidx), [Kotlin coroutines](https://github.com/Kotlin/kotlinx.coroutines), [Dagger Hilt](https://github.com/google/dagger) | La propia app (Apache-2.0) |
+| [Jetpack Compose / AndroidX](https://developer.android.com/jetpack/androidx), [Kotlin coroutines](https://github.com/Kotlin/kotlinx.coroutines), [Dagger Hilt](https://github.com/google/dagger) | Interfaz, concurrencia e inyección de dependencias (Apache-2.0) |
 | [Gson](https://github.com/google/gson), [Coil](https://github.com/coil-kt/coil), [jsoup](https://jsoup.org), [ZXing](https://github.com/zxing/zxing) | JSON, imágenes, lectura de directorios web, códigos QR |
 | [7-Zip-JBinding](https://github.com/borisbrodski/sevenzipjbinding), [libtorrent4j](https://github.com/aldenml/libtorrent4j) | Descomprimir archivos, torrents |
 | [Space Mono](https://fonts.google.com/specimen/Space+Mono), [Manrope](https://fonts.google.com/specimen/Manrope) | Tipografías (SIL Open Font License) |
@@ -177,7 +179,7 @@ Esta app es solo para fines educativos. Eres responsable de asegurarte de que ti
 
 ## Licencia
 
-Valkyr no tiene una licencia explícita declarada. La app no incluye juegos; las bibliotecas, fuentes de datos y romsets incluidos mantienen sus propias licencias (ver [Créditos](#credits)).
+Valkyr incluye código heredado de Milou y Dogmatix. Ninguno de esos proyectos originales declara una licencia pública de código abierto. Valkyr no tiene una licencia pública general y este repositorio no concede una licencia para reutilizar el código heredado. Las bibliotecas, fuentes de datos y romsets incluidos mantienen sus propias licencias (ver [Créditos](#credits) y [COPYRIGHT.md](COPYRIGHT.md)).
 
 ## Seguridad
 
