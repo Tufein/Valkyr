@@ -60,7 +60,6 @@ You need **Android 10 or newer**. The app is not on Google Play.
 - **Collections and goals**: favourites, your own lists, rule-based collections (console, language, genre, year, played, not played for 3, 6 or 12 months), collection goals, play history, a yearly recap and the best games per console from RetroAchievements: 35 more systems, the top 100 per console, hardcore rankings, local sorting and ownership filters.
 - **Wishlist**: note games you want, get told when one appears, download them automatically and share the list.
 - **Import a list**: paste or load a text file; found games download, the rest go to the wishlist.
-
 - **Four ways to browse**: Overview, List, Covers and Consoles (a tile per console with counts), quick filters (downloaded, favourites, completed, RetroAchievements beaten/mastered), a compact search bar, and optional *Group versions* that folds regional copies into one entry.
 - **Manuals**: download a game's manual from your RomM server, ScreenScraper or the Internet Archive (or paste a direct link) and read it in the app (PDF, pictures, text), plus an *Offline* chip that shows what still works. Each manual says where it came from.
 
@@ -106,7 +105,7 @@ You need **Android 10 or newer**. The app is not on Google Play.
 
 ### Cloud and sync
 - **RomM**: send finished downloads and whole multi-file games, use it as a source, see games, genres and screenshots, sync play status, rating and favourites, fetch missing BIOS files.
-- **Save sync and cloud saves**: your saves and save states travel between handhelds and RomM, including DuckStation memory cards, PPSSPP save folders and, if you choose, wwhole Dolphin and NetherSX2 memory cards, Dolphin GameCube save folders and Wii saves; conflicts ask you, and replaced copies are kept for 30 days. When several saves differ, one choice settles them all, and *Find emulator folders* looks up the save folders of known emulators for you.
+- **Save sync and cloud saves**: your saves and save states travel between handhelds and RomM, including DuckStation memory cards, PPSSPP save folders and, if you choose, whole Dolphin and NetherSX2 memory cards, Dolphin GameCube save folders and Wii saves; conflicts ask you, and replaced copies are kept for 30 days. When several saves differ, one choice settles them all, and *Find emulator folders* looks up the save folders of known emulators for you.
 - **Your own cloud (WebDAV)**: encrypted backups (Nextcloud, ownCloud, Synology and others) and device sync of favourites, wishlist and collections. Up next travels too, merged so that nothing is lost.
 - **RetroAchievements**: progress and badges per game, your profile, and which games have achievements.
 

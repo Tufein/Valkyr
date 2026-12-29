@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Next big release:** See [ROADMAP-12.0.md](ROADMAP-12.0.md) ([codebase audit](ROADMAP-12.0-AUDIT.md)) for the complete **Valkyr 12.0.0** roadmap jumping directly from `11.3.0` to `12.0.0`.
+
 Where Valkyr is going. This is a direction, not a promise: releases are reordered when a
 bug or a request matters more, and requests are welcome as
 [issues](https://github.com/Tufein/Valkyr/issues).
