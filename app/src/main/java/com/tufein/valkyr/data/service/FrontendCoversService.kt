@@ -18,6 +18,7 @@ import com.tufein.valkyr.util.CoverSources
 import com.tufein.valkyr.util.FrontendCovers
 import com.tufein.valkyr.util.LibraryRestrictions
 import com.tufein.valkyr.util.LibretroThumbnails
+import com.tufein.valkyr.util.ServerUrlGuard
 import com.tufein.valkyr.util.StorageHelper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -345,7 +346,7 @@ class FrontendCoversService @Inject constructor(
                 if (!item.replaces && there) return@withContext Outcome.KEPT
                 // The image being replaced keeps its own spelling ("game.png" for "Game.png").
                 val fileName = if (item.replaces) present[item.place.name.lowercase()] ?: item.place.name else item.place.name
-                val headers = if (rommBase.isNotEmpty() && url.startsWith(rommBase)) rommHeaders else emptyMap()
+                val headers = if (rommBase.isNotEmpty() && ServerUrlGuard.isOnServer(rommBase, url)) rommHeaders else emptyMap()
                 // 4.3.0: a ScreenScraper cover is stored without its credentials; they go back on here.
                 val bytes = JsonHttp.download(covers.downloadUrl(url), headers, MAX_COVER_BYTES).takeIf { it.isNotEmpty() } ?: return@withContext Outcome.FAILED
                 val png = toPng(bytes) ?: return@withContext Outcome.FAILED

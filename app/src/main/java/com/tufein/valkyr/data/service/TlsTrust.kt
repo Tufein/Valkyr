@@ -33,33 +33,34 @@ data class ServerCertificate(
  * through the normal system checks.
  */
 object TlsTrust {
-    @Volatile private var pinnedHost: String = ""
-    @Volatile private var pinnedFingerprint: String = ""
-    @Volatile private var pinnedFactory: SSLSocketFactory? = null
+    /** One immutable pin: host, fingerprint and its socket factory always change together. */
+    private data class PinState(val host: String, val fingerprint: String, val factory: SSLSocketFactory)
+
+    @Volatile private var pin: PinState? = null
 
     fun configure(serverUrl: String, fingerprint: String) {
         val host = CertTrust.hostOf(serverUrl)
         val fp = CertTrust.normalize(fingerprint)
         if (host.isEmpty() || !CertTrust.isValid(fp) || !CertTrust.isHttps(serverUrl)) {
-            pinnedHost = ""; pinnedFingerprint = ""; pinnedFactory = null
+            pin = null
             return
         }
-        pinnedFactory = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(PinnedTrustManager(fp)), null) }.socketFactory
-        pinnedFingerprint = fp
-        pinnedHost = host
+        val factory = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(PinnedTrustManager(fp)), null) }.socketFactory
+        pin = PinState(host, fp, factory)
     }
 
     /** Lets [connection] accept the pinned certificate when it goes to the pinned host. */
     fun apply(connection: HttpURLConnection) {
         val https = connection as? HttpsURLConnection ?: return
-        val factory = pinnedFactory ?: return
-        if (!https.url.host.equals(pinnedHost, ignoreCase = true)) return
-        https.sslSocketFactory = factory
-        val fp = pinnedFingerprint
+        val state = pin ?: return
+        if (!https.url.host.equals(state.host, ignoreCase = true)) return
+        https.sslSocketFactory = state.factory
         val fallback = HttpsURLConnection.getDefaultHostnameVerifier()
         https.hostnameVerifier = HostnameVerifier { host, session ->
+            // A redirect to another host must never pass on the pinned certificate.
+            if (!host.equals(state.host, ignoreCase = true)) return@HostnameVerifier fallback.verify(host, session)
             val leaf = runCatching { session.peerCertificates.firstOrNull() }.getOrNull()
-            (leaf != null && CertTrust.matches(fp, CertTrust.sha256Hex(leaf.encoded))) || fallback.verify(host, session)
+            (leaf != null && CertTrust.matches(state.fingerprint, CertTrust.sha256Hex(leaf.encoded))) || fallback.verify(host, session)
         }
     }
 
@@ -75,9 +76,9 @@ object TlsTrust {
         object : X509TrustManager {
             override fun checkClientTrusted(chain: Array<out X509Certificate>, authType: String?) = system.checkClientTrusted(chain, authType)
             override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String?) {
-                val fp = pinnedFingerprint
+                val state = pin
                 val leaf = chain.firstOrNull()
-                if (fp.isNotEmpty() && leaf != null && CertTrust.matches(fp, CertTrust.sha256Hex(leaf.encoded))) return
+                if (state != null && leaf != null && CertTrust.matches(state.fingerprint, CertTrust.sha256Hex(leaf.encoded))) return
                 system.checkServerTrusted(chain, authType)
             }
             override fun getAcceptedIssuers(): Array<X509Certificate> = system.acceptedIssuers
@@ -91,9 +92,9 @@ object TlsTrust {
 
     /** Host check that also accepts the pinned certificate on the pinned host. */
     val liveHostnameVerifier: HostnameVerifier = HostnameVerifier { host, session ->
-        val fp = pinnedFingerprint
+        val state = pin
         val leaf = runCatching { session.peerCertificates.firstOrNull() }.getOrNull()
-        (fp.isNotEmpty() && host.equals(pinnedHost, ignoreCase = true) && leaf != null && CertTrust.matches(fp, CertTrust.sha256Hex(leaf.encoded))) ||
+        (state != null && host.equals(state.host, ignoreCase = true) && leaf != null && CertTrust.matches(state.fingerprint, CertTrust.sha256Hex(leaf.encoded))) ||
             HttpsURLConnection.getDefaultHostnameVerifier().verify(host, session)
     }
 

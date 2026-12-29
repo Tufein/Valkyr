@@ -112,7 +112,8 @@ class CloudConnection @Inject constructor(
             return FsDavStore(SftpFs(it.host, it.port, config.user.trim(), config.password, pinned, learn && pinned.isEmpty()), it.baseUrl)
         }
         SmbTarget.parse(config.server)?.let { return FsDavStore(SmbFs(it.host, it.port, it.share, config.user.trim(), config.password), it.baseUrl) }
-        return WebDavClient(config.user, config.password, config.trustFingerprint)
+        val host = CertTrust.hostOf(WebDavPaths.normalizeServer(config.server) ?: config.server)
+        return WebDavClient(config.user, config.password, config.trustFingerprint, host)
     }
 
     /** A session for the saved settings; runs [test] first when they were not tested as they are now. */

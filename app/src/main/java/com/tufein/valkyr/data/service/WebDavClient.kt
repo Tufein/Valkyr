@@ -52,7 +52,9 @@ class WebDavClient(
     password: String,
     /** SHA-256 of a server certificate to accept besides the ones Android trusts; empty = none. */
     trustedFingerprint: String = "",
-    private val http: OkHttpClient = clientFor(trustedFingerprint)
+    /** Host the [trustedFingerprint] belongs to; empty = any host (kept for callers without a URL). */
+    trustedHost: String = "",
+    private val http: OkHttpClient = clientFor(trustedFingerprint, trustedHost)
 ) : DavStore {
     /** Preemptive Basic login (WebDAV servers expect it on every request); none without a user. */
     private val authorization: String? =
@@ -275,8 +277,10 @@ class WebDavClient(
     private fun sameServer(from: HttpUrl, to: HttpUrl): Boolean {
         if (!from.host.equals(to.host, ignoreCase = true)) return false
         if (from.scheme == to.scheme) return from.port == to.port
-        // Upgrading to https on the same host is fine; going down to http is not.
-        return from.scheme == "http" && to.scheme == "https"
+        // Upgrading to https on the same host is fine (default ports 80 -> 443, or the same explicit port);
+        // going down to http, or to another port while the Basic login is attached, is not.
+        return from.scheme == "http" && to.scheme == "https" &&
+            (from.port == to.port || (from.port == 80 && to.port == 443))
     }
 
     private fun failure(response: Response): DavException =
@@ -336,14 +340,15 @@ class WebDavClient(
          * certificate with exactly that SHA-256 fingerprint, even when its name does not match. The
          * copy shares the connection pool; it is only used for the server the user confirmed it for.
          */
-        fun clientFor(fingerprint: String): OkHttpClient {
+        fun clientFor(fingerprint: String, expectedHost: String = ""): OkHttpClient {
             if (!CertTrust.isValid(fingerprint)) return sharedHttp
             val trust = PinnedLeafTrust(fingerprint, TlsTrust.liveTrustManager)
             val factory = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(trust), null) }.socketFactory
             val fallback = TlsTrust.liveHostnameVerifier
             val verifier = HostnameVerifier { host, session ->
                 val leaf = runCatching { session.peerCertificates.firstOrNull() }.getOrNull()
-                (leaf != null && CertTrust.matches(fingerprint, CertTrust.sha256Hex(leaf.encoded))) || fallback.verify(host, session)
+                val hostAllowed = expectedHost.isBlank() || host.equals(expectedHost, ignoreCase = true)
+                (hostAllowed && leaf != null && CertTrust.matches(fingerprint, CertTrust.sha256Hex(leaf.encoded))) || fallback.verify(host, session)
             }
             return sharedHttp.newBuilder().sslSocketFactory(factory, trust).hostnameVerifier(verifier).build()
         }

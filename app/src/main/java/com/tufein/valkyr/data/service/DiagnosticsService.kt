@@ -9,6 +9,7 @@ import android.os.Process
 import androidx.core.content.FileProvider
 import com.tufein.valkyr.BuildConfig
 import com.tufein.valkyr.data.local.AppSettings
+import com.tufein.valkyr.data.local.CloudMirrorSettings
 import com.tufein.valkyr.data.local.CloudSettings
 import com.tufein.valkyr.data.local.dao.ConsoleDao
 import com.tufein.valkyr.data.local.dao.DownloadableFileDao
@@ -47,6 +48,7 @@ class DiagnosticsService @Inject constructor(
     private val rommLibraryService: RommLibraryService,
     private val appSettings: AppSettings,
     private val cloudSettings: CloudSettings,
+    private val cloudMirrorSettings: CloudMirrorSettings,
     private val coverSourceSettings: CoverSourceSettings,
     private val remoteInstallSettings: RommDeviceSettings
 ) {
@@ -74,6 +76,12 @@ class DiagnosticsService @Inject constructor(
             add(cloud.user)
             add(WebDavPaths.normalizeServer(cloud.server)?.let { WebDavPaths.hostOf(it) }.orEmpty())
             add(cloud.server.trim())
+            // The second cloud (9.5): same secrets, its own login.
+            val mirror = cloudMirrorSettings.config.first()
+            add(mirror.password)
+            add(mirror.user)
+            add(WebDavPaths.normalizeServer(mirror.server)?.let { WebDavPaths.hostOf(it) }.orEmpty())
+            add(mirror.server.trim())
             // 4.3.0: the ScreenScraper login and developer credentials.
             val ss = coverSourceSettings.credentials.first()
             add(ss.devPassword)
