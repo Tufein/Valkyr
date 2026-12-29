@@ -52,6 +52,11 @@ class DatTest {
         assertEquals(4, dat.romCount)
     }
 
+    @Test fun `an out of range numeric entity is kept as text instead of crashing`() {
+        val broken = """<datafile><header><name>X</name></header><game name="A"><description>a&#1114112;b</description><rom name="a.gba" size="1" crc="00000000"/></game></datafile>"""
+        assertEquals(1, DatParser.parse(broken).games.size)
+    }
+
     @Test fun `clrmamepro text is read`() {
         val dat = DatParser.parse(cmp)
         assertEquals("Sega - Mega Drive - Genesis", dat.name)

@@ -202,6 +202,10 @@ class ArchiveExtractorService @Inject constructor() {
                         checkActive()
                         val entry = planned[index] ?: return null
                         val file = File(extractDir, entry.path)
+                        // Defense in depth next to ArchivePlan: never write outside the cache folder.
+                        if (!file.canonicalFile.toPath().startsWith(extractDir.canonicalFile.toPath())) {
+                            throw ArchiveSafetyException(ArchiveSafetyException.Reason.UNSAFE_PATH)
+                        }
                         if (!file.parentFile!!.mkdirs() && !file.parentFile!!.isDirectory) {
                             throw StorageException("Could not create extracted cache folder")
                         }

@@ -8,6 +8,7 @@ import com.tufein.valkyr.data.local.dao.DatDao
 import com.tufein.valkyr.data.local.entity.DatRomEntity
 import com.tufein.valkyr.data.local.entity.DatSetEntity
 import com.tufein.valkyr.data.repository.SettingsRepository
+import com.tufein.valkyr.util.BoundedStreams
 import com.tufein.valkyr.util.DatCheck
 import com.tufein.valkyr.util.DatEntry
 import com.tufein.valkyr.util.DatMatcher
@@ -81,7 +82,7 @@ class DatService @Inject constructor(
 
     /** Reads the DAT (or a ZIP with one) at [uri] for [consoleId]; returns the number of games. */
     suspend fun import(consoleId: String, uri: Uri): Int = withContext(Dispatchers.IO) {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Cannot open $uri")
+        val bytes = context.contentResolver.openInputStream(uri)?.use { readDatBytes(it) } ?: error("Cannot open $uri")
         importBytes(consoleId, bytes, uri.lastPathSegment?.substringAfterLast('/').orEmpty())
     }
 
@@ -96,7 +97,7 @@ class DatService @Inject constructor(
         val text = if (bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) {
             ZipInputStream(bytes.inputStream()).use { zip ->
                 generateSequence { zip.nextEntry }.firstOrNull { !it.isDirectory && (it.name.endsWith(".dat", true) || it.name.endsWith(".xml", true)) }
-                    ?.let { zip.readBytes().toString(Charsets.UTF_8) } ?: error("No .dat in the ZIP")
+                    ?.let { readDatBytes(zip).toString(Charsets.UTF_8) } ?: error("No .dat in the ZIP")
             }
         } else bytes.toString(Charsets.UTF_8)
         val dat = DatParser.parse(text)
@@ -224,11 +225,23 @@ class DatService @Inject constructor(
         return ScannedFile(entry.name, entry.size, crcHex, shaHex)
     }
 
+    /** Reads a DAT (or its ZIP entry) up to [MAX_DAT_BYTES]; a larger or truncated read is refused. */
+    private fun readDatBytes(input: java.io.InputStream): ByteArray {
+        val bytes = BoundedStreams.read(input, MAX_DAT_BYTES + 1)
+        require(bytes.size <= MAX_DAT_BYTES) { "This DAT is too large" }
+        return bytes
+    }
+
     private val cacheFile get() = File(context.filesDir, "dat_hash_cache.json")
 
     private fun loadCache(): JsonObject = runCatching { JsonParser.parseString(cacheFile.readText()).asJsonObject }.getOrDefault(JsonObject())
 
     private fun saveCache(cache: JsonObject) {
         runCatching { cacheFile.writeText(cache.toString()) }
+    }
+
+    private companion object {
+        /** Same ceiling as the Redump download: real DATs (even PS2/PSP XML) stay well below it. */
+        const val MAX_DAT_BYTES = 200 * 1024 * 1024
     }
 }

@@ -91,9 +91,13 @@ object RomPatcher {
             while (true) {
                 if (p >= patch.size - 12) throw PatchException("UPS patch ends early")
                 val x = patch[p++].toInt() and 0xFF
-                value += (x and 0x7F) * shift
+                val add = (x and 0x7F) * shift
+                if (add < 0 || value > Long.MAX_VALUE - add) throw PatchException("UPS patch number is too large")
+                value += add
                 if (x and 0x80 != 0) break
+                if (shift > Long.MAX_VALUE / 128) throw PatchException("UPS patch number is too large")
                 shift = shift shl 7
+                if (value > Long.MAX_VALUE - shift) throw PatchException("UPS patch number is too large")
                 value += shift
             }
             return value
@@ -108,12 +112,16 @@ object RomPatcher {
             rom.size.toLong() == outputSize && crc(rom) == targetCrc -> Triple(outputSize, inputSize, sourceCrc)
             else -> throw PatchException("This patch was made for another dump of the game (checksum differs)")
         }
-        if (size > MAX_SIZE) throw PatchException("Result too large")
+        if (size < 0 || size > MAX_SIZE) throw PatchException("Result too large")
+        if (expectedIn < 0 || expectedIn > MAX_SIZE) throw PatchException("Result too large")
         val out = rom.copyOf(size.toInt())
         if (expectedIn < size) Arrays.fill(out, expectedIn.toInt(), size.toInt(), 0)
         var o = 0L
         while (p < patch.size - 12) {
-            o += varint()
+            val delta = varint()
+            if (delta < 0 || o > Long.MAX_VALUE - delta) throw PatchException("UPS patch offset is too large")
+            o += delta
+            if (o > size) o = size
             while (p < patch.size - 12) {
                 val x = patch[p++]
                 if (x.toInt() == 0) { o++; break }
@@ -138,9 +146,13 @@ object RomPatcher {
             while (true) {
                 if (p >= end) throw PatchException("BPS patch ends early")
                 val x = patch[p++].toInt() and 0xFF
-                data += (x and 0x7F) * shift
+                val add = (x and 0x7F) * shift
+                if (add < 0 || data > Long.MAX_VALUE - add) throw PatchException("BPS patch number is too large")
+                data += add
                 if (x and 0x80 != 0) break
+                if (shift > Long.MAX_VALUE / 128) throw PatchException("BPS patch number is too large")
                 shift = shift shl 7
+                if (data > Long.MAX_VALUE - shift) throw PatchException("BPS patch number is too large")
                 data += shift
             }
             return data
@@ -148,6 +160,8 @@ object RomPatcher {
         val sourceSize = varint()
         val targetSize = varint()
         val metadataSize = varint()
+        if (sourceSize < 0 || targetSize < 0 || metadataSize < 0) throw PatchException("BPS patch header is corrupt")
+        if (metadataSize > end - p) throw PatchException("BPS patch metadata is too large")
         p += metadataSize.toInt()
         val sourceCrc = readU32(patch, patch.size - 12)
         val targetCrc = readU32(patch, patch.size - 8)
@@ -162,20 +176,35 @@ object RomPatcher {
         while (p < end) {
             val data = varint()
             val command = (data and 3).toInt()
-            val length = ((data shr 2) + 1).toInt()
-            if (outPos + length > out.size) throw PatchException("BPS patch writes past the end")
+            val rawLength = (data shr 2) + 1
+            if (rawLength <= 0 || rawLength > out.size - outPos) throw PatchException("BPS patch writes past the end")
+            val length = rawLength.toInt()
             when (command) {
-                0 -> { System.arraycopy(rom, outPos, out, outPos, length); outPos += length }   // SourceRead
-                1 -> { System.arraycopy(patch, p, out, outPos, length); p += length; outPos += length }   // TargetRead
+                0 -> {   // SourceRead
+                    if (length > rom.size - outPos) throw PatchException("BPS patch reads past the source")
+                    System.arraycopy(rom, outPos, out, outPos, length); outPos += length
+                }
+                1 -> {   // TargetRead
+                    if (p + length > end) throw PatchException("BPS patch ends early")
+                    System.arraycopy(patch, p, out, outPos, length); p += length; outPos += length
+                }
                 2 -> {   // SourceCopy
                     val d = varint()
-                    sourceRel += ((if (d and 1L != 0L) -1 else 1) * (d shr 1)).toInt()
+                    val mag = d shr 1
+                    if (mag > Int.MAX_VALUE) throw PatchException("BPS patch offset is too large")
+                    val next = sourceRel + (if (d and 1L != 0L) -mag else mag)
+                    if (next < 0 || next + length > rom.size) throw PatchException("BPS patch reads past the source")
+                    sourceRel = next.toInt()
                     System.arraycopy(rom, sourceRel, out, outPos, length)
                     sourceRel += length; outPos += length
                 }
                 else -> {   // TargetCopy (may overlap: byte by byte)
                     val d = varint()
-                    targetRel += ((if (d and 1L != 0L) -1 else 1) * (d shr 1)).toInt()
+                    val mag = d shr 1
+                    if (mag > Int.MAX_VALUE) throw PatchException("BPS patch offset is too large")
+                    val next = targetRel + (if (d and 1L != 0L) -mag else mag)
+                    if (next < 0 || next + length > out.size) throw PatchException("BPS patch reads past the output")
+                    targetRel = next.toInt()
                     repeat(length) { out[outPos++] = out[targetRel++] }
                 }
             }

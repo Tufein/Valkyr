@@ -51,6 +51,19 @@ class RomPatcherTest {
         assertThrows(PatchException::class.java) { RomPatcher.apply(source, damaged) }
     }
 
+    @Test fun `overlong numbers and metadata in ups and bps patches are refused instead of overflowing`() {
+        // UPS with a varint that would shift past Long.MAX_VALUE.
+        val upsHead = ByteArrayOutputStream().apply {
+            write("UPS1".toByteArray()); repeat(12) { write(0x7F) }; write(0xFF)
+        }
+        assertThrows(PatchException::class.java) { RomPatcher.apply(source, finish(upsHead, source, target)) }
+        // BPS whose metadata length points past the end of the patch.
+        val bpsHead = ByteArrayOutputStream().apply {
+            write("BPS1".toByteArray()); varint(source.size.toLong()); varint(target.size.toLong()); varint(1_000_000)
+        }
+        assertThrows(PatchException::class.java) { RomPatcher.apply(source, finish(bpsHead, source, target)) }
+    }
+
     @Test fun `unknown formats are refused and output names are clean`() {
         assertThrows(PatchException::class.java) { RomPatcher.apply(source, "HELLO".toByteArray()) }
         assertEquals("Game (USA) [English v1.1].gba", RomPatcher.outputName("Game (USA).gba", "English v1.1.bps"))

@@ -4,6 +4,7 @@ import android.content.Context
 import com.tufein.valkyr.data.local.AppSettings
 import com.tufein.valkyr.data.local.dao.DatDao
 import com.tufein.valkyr.data.repository.SettingsRepository
+import com.tufein.valkyr.util.BoundedStreams
 import com.tufein.valkyr.util.GameTitleCleaner
 import com.tufein.valkyr.util.RaApi
 import com.tufein.valkyr.util.RaAwards
@@ -115,7 +116,8 @@ class RetroAchievementsService @Inject constructor(
         var supported = 0
         files.forEachIndexed { i, f ->
             onProgress(i + 1, files.size)
-            val bytes = runCatching { context.contentResolver.openInputStream(f.uri)?.use { it.readBytes() } }.getOrNull() ?: return@forEachIndexed
+            val bytes = runCatching { context.contentResolver.openInputStream(f.uri)?.use { BoundedStreams.read(it, MAX_ROM_BYTES.toInt() + 1) } }.getOrNull() ?: return@forEachIndexed
+            if (bytes.size.toLong() > MAX_ROM_BYTES) return@forEachIndexed
             val rom = if (f.name.orEmpty().endsWith(".zip", true)) singleZipEntry(bytes) ?: return@forEachIndexed else bytes
             val game = byHash[RetroAchievements.hash(rom, ra.rule)] ?: return@forEachIndexed
             found[RaMarks.stem(f.name.orEmpty())] = game
@@ -149,7 +151,9 @@ class RetroAchievementsService @Inject constructor(
         ZipInputStream(zip.inputStream()).use { z ->
             val entries = generateSequence { z.nextEntry }.filter { !it.isDirectory }
             val first = entries.firstOrNull() ?: return null
-            val data = z.readBytes()
+            // Unbounded read would let a crafted ZIP (bomb) exhaust the heap: cap the unpacked entry.
+            val data = BoundedStreams.read(z, MAX_ROM_BYTES.toInt() + 1)
+            if (data.size.toLong() > MAX_ROM_BYTES) return null
             if (z.nextEntry != null) null else data.takeIf { first.name.isNotEmpty() }
         }
     }.getOrNull()

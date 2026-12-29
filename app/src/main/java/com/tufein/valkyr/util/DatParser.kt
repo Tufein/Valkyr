@@ -145,8 +145,8 @@ object DatParser {
                 entity == "gt" -> ">"
                 entity == "quot" -> "\""
                 entity == "apos" -> "'"
-                entity.startsWith("#x") || entity.startsWith("#X") -> entity.substring(2).toIntOrNull(16)?.let { String(Character.toChars(it)) }
-                entity.startsWith("#") -> entity.substring(1).toIntOrNull()?.let { String(Character.toChars(it)) }
+                entity.startsWith("#x") || entity.startsWith("#X") -> entity.substring(2).toIntOrNull(16)?.takeIf(Character::isValidCodePoint)?.let { String(Character.toChars(it)) }
+                entity.startsWith("#") -> entity.substring(1).toIntOrNull()?.takeIf(Character::isValidCodePoint)?.let { String(Character.toChars(it)) }
                 else -> null
             }
             if (decoded == null) { out.append(c); i++ } else { out.append(decoded); i = semi + 1 }
