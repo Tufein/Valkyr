@@ -60,16 +60,25 @@ object ConsoleFormatter {
     fun getDefaultShortName(consoleId: String): String =
         shortNames[consoleKey(consoleId)] ?: getConsoleFolderName(consoleId)
 
+    /** Manufacturer prefixes a console id may start with (`nintendo_gameboy_advance`). */
+    private val manufacturerPrefixes = listOf(
+        "nintendo_", "sony_", "sega_", "atari_", "snk_", "nec_", "arcade_", "commodore_",
+        "bandai_", "microsoft_", "coleco_", "panasonic_", "mattel_", "magnavox_", "gce_",
+        "watara_", "philips_", "apple_", "sinclair_", "amstrad_", "msx_", "google_", "amazon_",
+        "nokia_", "casio_", "sharp_", "sammy_", "tiger_", "vtech_", "epoch_", "fujitsu_", "acorn_"
+    )
+
     /**
      * Table key for [consoleId]. Ids are usually `manufacturer_console` (`nintendo_gameboy_advance`
      * → `gameboy_advance`), but imported sources may use the bare console name
-     * (`super_nintendo_entertainment_system`); those are keys already and must not be trimmed,
-     * or SNES would inherit NES's entry.
+     * (`super_nintendo_entertainment_system`, `pc_engine`, `neo_geo`); those are keys already and
+     * must not be trimmed, or SNES would inherit NES's entry and `pc_engine` would become `engine`.
      */
     fun consoleKey(consoleId: String): String {
         val id = consoleId.lowercase()
         if (id in shortNames || ConsoleFolderAliases.hasDefaultsFor(id)) return id
-        return id.substringAfter("_", id)
+        val prefix = manufacturerPrefixes.firstOrNull { id.startsWith(it) } ?: return id
+        return id.removePrefix(prefix)
     }
 
     fun getConsoleDisplayName(consoleId: String): String {

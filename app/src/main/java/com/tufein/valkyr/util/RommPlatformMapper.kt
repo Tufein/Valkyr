@@ -23,7 +23,7 @@ object RommPlatformMapper {
 
     fun suggest(consoleId: String, platforms: List<RommPlatform>): RommPlatform? {
         if (platforms.isEmpty()) return null
-        val key = if (consoleId.contains('_')) consoleId.substringAfter('_') else consoleId
+        val key = ConsoleFormatter.consoleKey(consoleId)
         val candidates = ConsoleFolderAliases.candidatesFor(consoleId) +
             slugOverrides[key].orEmpty().map(ConsoleFolderAliases::normalize) +
             ConsoleFolderAliases.normalize(consoleId)

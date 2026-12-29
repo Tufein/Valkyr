@@ -66,7 +66,7 @@ object RetroAchievements {
 
     fun normalizeRom(rom: ByteArray, rule: Rule): ByteArray = when (rule) {
         Rule.PLAIN -> rom
-        Rule.NES -> if (rom.startsWith(byteArrayOf(0x4E, 0x45, 0x53, 0x1A)) || rom.startsWith(byteArrayOf(0x46, 0x44, 0x53, 0x1A))) rom.copyOfRange(16, rom.size) else rom
+        Rule.NES -> if (rom.size >= 16 && (rom.startsWith(byteArrayOf(0x4E, 0x45, 0x53, 0x1A)) || rom.startsWith(byteArrayOf(0x46, 0x44, 0x53, 0x1A)))) rom.copyOfRange(16, rom.size) else rom
         Rule.SNES -> if (rom.size % 8192 == 512) rom.copyOfRange(512, rom.size) else rom
         Rule.PCE -> if (rom.size % 131072 == 512) rom.copyOfRange(512, rom.size) else rom
         Rule.LYNX -> if (rom.startsWith("LYNX".toByteArray()) && rom.size > 64) rom.copyOfRange(64, rom.size) else rom

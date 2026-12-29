@@ -52,6 +52,12 @@ class RommPlatformMapperTest {
     }
 
     @Test
+    fun `bare console ids with an underscore map by their full name`() {
+        val only = listOf(RommPlatform(7, "neo-geo", "neogeo", "Neo Geo", "Neo Geo"))
+        assertEquals(7, RommPlatformMapper.suggest("neo_geo", only)?.id)
+    }
+
+    @Test
     fun `chunk count rounds up and never returns zero`() {
         assertEquals(1, RommPlatformMapper.chunkCount(0, 8))
         assertEquals(1, RommPlatformMapper.chunkCount(8, 8))

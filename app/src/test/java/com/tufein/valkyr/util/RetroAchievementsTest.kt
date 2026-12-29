@@ -17,6 +17,9 @@ class RetroAchievementsTest {
         val body = ByteArray(32768) { (it % 251).toByte() }
         val ines = byteArrayOf(0x4E, 0x45, 0x53, 0x1A) + ByteArray(12) + body
         assertEquals(RetroAchievements.md5(body), RetroAchievements.hash(ines, RetroAchievements.Rule.NES))
+        // A cut-off NES/FDS header is hashed as it is instead of crashing.
+        val shortNes = byteArrayOf(0x4E, 0x45, 0x53, 0x1A, 1, 2, 3, 4)
+        assertEquals(RetroAchievements.md5(shortNes), RetroAchievements.hash(shortNes, RetroAchievements.Rule.NES))
         val snesHeadered = ByteArray(512) + ByteArray(8192 * 4) { 7 }
         assertEquals(RetroAchievements.md5(ByteArray(8192 * 4) { 7 }), RetroAchievements.hash(snesHeadered, RetroAchievements.Rule.SNES))
         assertEquals(RetroAchievements.md5(body), RetroAchievements.hash(body, RetroAchievements.Rule.PLAIN))

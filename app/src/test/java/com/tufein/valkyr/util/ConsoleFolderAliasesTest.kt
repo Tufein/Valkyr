@@ -60,4 +60,17 @@ class ConsoleFolderAliasesTest {
         assertEquals("Gameboy Advance", ConsoleFolderAliases.pickExistingFolder(folders, "nintendo_gameboy_advance"))
         assertEquals("psx", ConsoleFolderAliases.pickExistingFolder(listOf("psx", "misc"), "sony_playstation"))
     }
+
+    @Test
+    fun `bare console ids without a manufacturer prefix are never trimmed`() {
+        assertEquals("pc_engine", ConsoleFormatter.consoleKey("pc_engine"))
+        assertEquals("neo_geo", ConsoleFormatter.consoleKey("neo_geo"))
+        assertEquals("mega_drive", ConsoleFormatter.consoleKey("mega_drive"))
+        assertEquals("game_gear", ConsoleFormatter.consoleKey("game_gear"))
+        assertEquals("virtual_boy", ConsoleFormatter.consoleKey("virtual_boy"))
+        assertEquals("wonderswan_color", ConsoleFormatter.consoleKey("wonderswan_color"))
+        assertEquals("genesis", ConsoleFormatter.consoleKey("sega_genesis"))
+        assertEquals("super_nintendo_entertainment_system", ConsoleFormatter.consoleKey("nintendo_super_nintendo_entertainment_system"))
+        assertEquals("Pc Engine", ConsoleFormatter.getConsoleFolderName("pc_engine"))
+    }
 }
