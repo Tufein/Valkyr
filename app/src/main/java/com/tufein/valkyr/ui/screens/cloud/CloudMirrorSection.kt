@@ -16,6 +16,7 @@ import com.tufein.valkyr.data.service.CloudMessages
 import com.tufein.valkyr.ui.components.ActionPill
 import com.tufein.valkyr.ui.components.ActionTone
 import com.tufein.valkyr.ui.components.PillTone
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import com.tufein.valkyr.util.WebDavPaths
 
 private enum class MirrorEditor { SERVER, USER, PASSWORD, FOLDER }
@@ -33,6 +34,7 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
     val notSet = stringResource(R.string.settings_not_set)
     val change = stringResource(R.string.settings_change)
     val errorColor = MaterialTheme.colorScheme.error
+    var confirmClear by remember { mutableStateOf(false) }
 
     when (editor) {
         MirrorEditor.SERVER -> DavTextDialog(
@@ -150,8 +152,17 @@ internal fun MirrorSection(viewModel: CloudBackupViewModel) {
                 icon = R.drawable.ic_cloud_off,
                 title = stringResource(R.string.v95_mirror_stop),
                 hint = stringResource(R.string.v95_mirror_stop_hint),
-                onClick = { viewModel.clearMirror() }
-            ) { ActionPill(stringResource(R.string.v95_mirror_stop_action), { viewModel.clearMirror() }, tone = ActionTone.Danger) }
+                onClick = { confirmClear = true }
+            ) { ActionPill(stringResource(R.string.v95_mirror_stop_action), { confirmClear = true }, tone = ActionTone.Danger) }
         }
     }
+    if (confirmClear) ConfirmDialog(
+        title = stringResource(R.string.v95_mirror_stop),
+        message = stringResource(R.string.confirm_destructive_message),
+        confirmText = stringResource(R.string.v95_mirror_stop_action),
+        onConfirm = { viewModel.clearMirror() },
+        onDismiss = { confirmClear = false },
+        icon = R.drawable.ic_cloud_off,
+        destructive = true
+    )
 }

@@ -161,6 +161,7 @@ fun CollectionsScreen(navController: NavController, viewModel: CollectionsViewMo
     var naming by remember { mutableStateOf<CollectionWithCount?>(null) }
     var creating by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<CollectionWithCount?>(null) }
+    var deletingView by remember { mutableStateOf<LibraryView?>(null) }
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(collections?.size) { firstFocus.requestFocusWhenReady() }
 
@@ -184,6 +185,17 @@ fun CollectionsScreen(navController: NavController, viewModel: CollectionsViewMo
             confirmText = stringResource(R.string.dialog_delete),
             onConfirm = { viewModel.delete(c.id); deleting = null },
             onDismiss = { deleting = null },
+            destructive = true
+        )
+    }
+    deletingView?.let { v ->
+        ConfirmDialog(
+            title = stringResource(R.string.collections_delete_title, v.name),
+            message = stringResource(R.string.confirm_destructive_message),
+            confirmText = stringResource(R.string.dialog_delete),
+            onConfirm = { viewModel.deleteView(v.id); deletingView = null },
+            onDismiss = { deletingView = null },
+            icon = R.drawable.ic_trash,
             destructive = true
         )
     }
@@ -244,7 +256,7 @@ fun CollectionsScreen(navController: NavController, viewModel: CollectionsViewMo
                     ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ToolAction(stringResource(R.string.view_shortcut)) { viewModel.shortcut(context, v) }
-                            ToolAction(stringResource(R.string.dialog_delete), tone = ActionTone.Danger) { viewModel.deleteView(v.id) }
+                            ToolAction(stringResource(R.string.dialog_delete), tone = ActionTone.Danger) { deletingView = v }
                         }
                     }
                 }

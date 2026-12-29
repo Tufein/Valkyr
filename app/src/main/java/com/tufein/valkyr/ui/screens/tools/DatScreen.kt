@@ -30,8 +30,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -198,6 +200,7 @@ fun DatScreen(navController: NavController, viewModel: DatViewModel = hiltViewMo
         val set = sets[consoleId]
         val report = reports[consoleId]
         val running = progress?.takeIf { it.consoleId == consoleId }
+        var confirmRemove by remember { mutableStateOf(false) }
         ToolsTitle(ConsoleFormatter.getConsoleDisplayName(consoleId), icon = NavRoutes.Dat.icon)
         ToolsActions {
             ToolAction(
@@ -213,9 +216,18 @@ fun DatScreen(navController: NavController, viewModel: DatViewModel = hiltViewMo
             if (set != null) {
                 if (running == null) ToolAction(stringResource(R.string.dat_check), icon = R.drawable.ic_verified, tone = ActionTone.Accent) { viewModel.verify(context, consoleId) }
                 else ToolAction(stringResource(R.string.dialog_cancel), icon = R.drawable.ic_close) { viewModel.cancel() }
-                ToolAction(stringResource(R.string.dat_remove), icon = R.drawable.ic_trash, tone = ActionTone.Danger) { viewModel.remove(consoleId) }
+                ToolAction(stringResource(R.string.dat_remove), icon = R.drawable.ic_trash, tone = ActionTone.Danger) { confirmRemove = true }
             }
         }
+        if (confirmRemove) ConfirmDialog(
+            title = stringResource(R.string.dat_remove),
+            message = stringResource(R.string.confirm_destructive_message),
+            confirmText = stringResource(R.string.dialog_delete),
+            onConfirm = { viewModel.remove(consoleId) },
+            onDismiss = { confirmRemove = false },
+            icon = R.drawable.ic_trash,
+            destructive = true
+        )
         Text(
             set?.let { stringResource(R.string.dat_set_line, it.name, it.version, it.games) } ?: stringResource(R.string.dat_none_hint),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

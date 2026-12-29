@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -272,30 +273,50 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                     // 10.4: an SFTP server: its host key is pinned by the first successful test.
                     if (com.tufein.valkyr.util.SftpTarget.isSftp(ui.server)) {
                         val pinned = ui.trustFingerprint.isNotEmpty()
+                        var confirmForget by remember { mutableStateOf(false) }
                         DavRow(
                             icon = if (pinned) R.drawable.ic_verified else R.drawable.ic_lock,
                             title = stringResource(R.string.v104_hostkey),
                             hint = if (pinned) stringResource(R.string.v104_hostkey_pinned, CertTrust.format(ui.trustFingerprint).take(23) + "…") else stringResource(R.string.v104_hostkey_unpinned),
-                            onClick = { if (pinned) viewModel.forgetTrust() }
+                            onClick = { if (pinned) confirmForget = true }
                         ) {
-                            if (pinned) ActionPill(stringResource(R.string.dav_cert_forget), { viewModel.forgetTrust() }, icon = R.drawable.ic_lock)
+                            if (pinned) ActionPill(stringResource(R.string.dav_cert_forget), { confirmForget = true }, icon = R.drawable.ic_lock)
                         }
+                        if (confirmForget) ConfirmDialog(
+                            title = stringResource(R.string.v104_hostkey),
+                            message = stringResource(R.string.confirm_destructive_message),
+                            confirmText = stringResource(R.string.dav_cert_forget),
+                            onConfirm = { viewModel.forgetTrust() },
+                            onDismiss = { confirmForget = false },
+                            icon = R.drawable.ic_lock,
+                            destructive = true
+                        )
                     }
                     if (https && (tlsProblem || ui.trustFingerprint.isNotEmpty())) {
                         val pinned = ui.trustFingerprint.isNotEmpty()
+                        var confirmForget by remember { mutableStateOf(false) }
                         DavRow(
                             icon = if (pinned) R.drawable.ic_verified else R.drawable.ic_lock,
                             title = stringResource(R.string.dav_cert),
                             about = stringResource(R.string.v106_about_dav_cert),
                             hint = if (pinned) stringResource(R.string.dav_cert_trusted_hint, CertTrust.format(ui.trustFingerprint).take(23) + "…") else stringResource(R.string.dav_cert_hint),
-                            onClick = { if (pinned) viewModel.forgetTrust() else viewModel.checkCertificate(context) }
+                            onClick = { if (pinned) confirmForget = true else viewModel.checkCertificate(context) }
                         ) {
                             ActionPill(
                                 stringResource(if (pinned) R.string.dav_cert_forget else R.string.dav_cert_check),
-                                { if (pinned) viewModel.forgetTrust() else viewModel.checkCertificate(context) },
+                                { if (pinned) confirmForget = true else viewModel.checkCertificate(context) },
                                 icon = R.drawable.ic_lock
                             )
                         }
+                        if (confirmForget) ConfirmDialog(
+                            title = stringResource(R.string.dav_cert_forget),
+                            message = stringResource(R.string.confirm_destructive_message),
+                            confirmText = stringResource(R.string.dialog_confirm),
+                            onConfirm = { viewModel.forgetTrust() },
+                            onDismiss = { confirmForget = false },
+                            icon = R.drawable.ic_lock,
+                            destructive = true
+                        )
                     }
                 }
             }
@@ -497,12 +518,22 @@ fun CloudBackupScreen(viewModel: CloudBackupViewModel = hiltViewModel()) {
                         )
                     }
                     if (records.syncHeldBack > 0) {
+                        var confirmApply by remember { mutableStateOf(false) }
                         DavRow(
                             icon = R.drawable.ic_warning,
                             title = pluralStringResource(R.plurals.dav_sync_held_title, records.syncHeldBack, records.syncHeldBack),
                             hint = stringResource(R.string.dav_sync_held_hint),
-                            onClick = { viewModel.syncNow(context, allowMassRemoval = true) }
-                        ) { ActionPill(stringResource(R.string.dav_sync_held_apply), { viewModel.syncNow(context, allowMassRemoval = true) }, tone = ActionTone.Danger) }
+                            onClick = { confirmApply = true }
+                        ) { ActionPill(stringResource(R.string.dav_sync_held_apply), { confirmApply = true }, tone = ActionTone.Danger) }
+                        if (confirmApply) ConfirmDialog(
+                            title = pluralStringResource(R.plurals.dav_sync_held_title, records.syncHeldBack, records.syncHeldBack),
+                            message = stringResource(R.string.confirm_destructive_message),
+                            confirmText = stringResource(R.string.dav_sync_held_apply),
+                            onConfirm = { viewModel.syncNow(context, allowMassRemoval = true) },
+                            onDismiss = { confirmApply = false },
+                            icon = R.drawable.ic_warning,
+                            destructive = true
+                        )
                     }
                 }
             }

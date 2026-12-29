@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="confirm_destructive_message">Weet je het zeker? Dit kan niet ongedaan worden gemaakt.</string>
+</resources>

@@ -8,6 +8,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -16,6 +18,7 @@ import com.tufein.valkyr.R
 import com.tufein.valkyr.ui.components.ActionPill
 import com.tufein.valkyr.ui.components.ActionTone
 import com.tufein.valkyr.ui.secondscreen.SecondScreenLauncher
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import com.tufein.valkyr.util.ToastUtil
 import com.tufein.valkyr.ui.components.NavChevron
 import com.tufein.valkyr.ui.navigation.NavRoutes
@@ -313,12 +316,35 @@ internal fun SettingsEnv.libraryCardRows(): List<SettingsRow> = listOf(
                 onDecrement = { vm.stepCap(-1) }, onIncrement = { vm.stepCap(1) }
             )
         }
-        if (m.usedBytes > 0) SettingRow(
-            icon = R.drawable.ic_trash,
-            title = stringResource(R.string.man60_setting_remove_all),
-            hint = stringResource(R.string.man60_setting_remove_all_hint, Formatter.formatShortFileSize(context, m.usedBytes)),
-            onClick = { vm.removeAll() }
-        ) { NavChevron() }
+    },
+    SettingsRow(key = SettingKeys.MANUALS_REMOVE_ALL) {
+        val vm: ManualSettingsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+        val m by vm.ui.collectAsStateWithLifecycle()
+        if (m.usedBytes > 0) {
+            var confirm by remember { mutableStateOf(false) }
+            SettingRow(
+                icon = R.drawable.ic_trash,
+                title = stringResource(R.string.man60_setting_remove_all),
+                hint = stringResource(R.string.man60_setting_remove_all_hint, Formatter.formatShortFileSize(context, m.usedBytes)),
+                onClick = { confirm = true }
+            ) {
+                ActionPill(
+                    stringResource(R.string.man60_setting_remove_all),
+                    { confirm = true },
+                    icon = R.drawable.ic_trash,
+                    tone = ActionTone.Danger
+                )
+            }
+            if (confirm) ConfirmDialog(
+                title = stringResource(R.string.man60_setting_remove_all),
+                message = stringResource(R.string.confirm_destructive_message),
+                confirmText = stringResource(R.string.dialog_delete),
+                onConfirm = { vm.removeAll() },
+                onDismiss = { confirm = false },
+                icon = R.drawable.ic_trash,
+                destructive = true
+            )
+        }
     },
     SettingsRow(key = SettingKeys.PLAY_REMINDER) {
         val vm: PlayReminderViewModel = androidx.hilt.navigation.compose.hiltViewModel()

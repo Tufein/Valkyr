@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -117,6 +118,7 @@ fun PairWithCodeDialog(viewModel: RommPairingViewModel, onDismiss: () -> Unit) {
 @Composable
 fun remoteInstallRows(viewModel: RommPairingViewModel): List<@Composable () -> Unit> {
     val ui by viewModel.remoteUi.collectAsStateWithLifecycle()
+    var confirmUnpair by remember { mutableStateOf(false) }
     return buildList {
         add {
             val last = if (ui.lastPollAt > 0) DateUtils.getRelativeTimeSpanString(ui.lastPollAt).toString() else null
@@ -154,9 +156,20 @@ fun remoteInstallRows(viewModel: RommPairingViewModel): List<@Composable () -> U
                     icon = R.drawable.ic_close,
                     title = stringResource(R.string.romm55_remote_unpair),
                     hint = stringResource(R.string.romm55_remote_unpair_hint),
-                    onClick = viewModel::unpairDevice
-                ) { ActionPill(stringResource(R.string.romm55_remote_unpair_action), viewModel::unpairDevice, tone = ActionTone.Danger) }
+                    onClick = { confirmUnpair = true }
+                ) { ActionPill(stringResource(R.string.romm55_remote_unpair_action), { confirmUnpair = true }, tone = ActionTone.Danger) }
             }
+        }
+        if (confirmUnpair) add {
+            ConfirmDialog(
+                title = stringResource(R.string.romm55_remote_unpair),
+                message = stringResource(R.string.confirm_destructive_message),
+                confirmText = stringResource(R.string.romm55_remote_unpair_action),
+                onConfirm = { viewModel.unpairDevice() },
+                onDismiss = { confirmUnpair = false },
+                icon = R.drawable.ic_close,
+                destructive = true
+            )
         }
     }
 }

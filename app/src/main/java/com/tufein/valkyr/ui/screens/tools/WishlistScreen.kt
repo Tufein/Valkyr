@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -188,17 +189,29 @@ fun WishlistScreen(navController: NavController, viewModel: WishlistViewModel = 
     LaunchedEffect(Unit) { firstFocus.requestFocusWhenReady() }
     // X removes the wish under the cursor; A opens the library on it (the tap on a row does the same).
     var focusedWish by remember { mutableStateOf<Long?>(null) }
+    var removingWish by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(showAdd) {
         Gamepad.presses.collect { button ->
             if (button == GamepadButton.X && !showAdd) {
-                focusedWish?.let {
-                    viewModel.remove(it)
-                    focusedWish = null
-                    withFrameNanos { }
-                    runCatching { firstFocus.requestFocus() }
-                }
+                focusedWish?.let { removingWish = it }
             }
         }
+    }
+    removingWish?.let { id ->
+        ConfirmDialog(
+            title = stringResource(R.string.wishlist_remove),
+            message = stringResource(R.string.confirm_destructive_message),
+            confirmText = stringResource(R.string.dialog_delete),
+            onConfirm = {
+                viewModel.remove(id)
+                removingWish = null
+                focusedWish = null
+                runCatching { firstFocus.requestFocus() }
+            },
+            onDismiss = { removingWish = null },
+            icon = R.drawable.ic_trash,
+            destructive = true
+        )
     }
     PublishLegend(
         if (focusedWish == null) null else listOf(
@@ -295,7 +308,7 @@ fun WishlistScreen(navController: NavController, viewModel: WishlistViewModel = 
                     }
                 ) {
                     if (found) ToolAction(stringResource(R.string.wishlist_show), tone = ActionTone.Accent) { viewModel.show(status) }
-                    ToolAction(stringResource(R.string.wishlist_remove), icon = R.drawable.ic_trash, tone = ActionTone.Danger) { viewModel.remove(wishId) }
+                    ToolAction(stringResource(R.string.wishlist_remove), icon = R.drawable.ic_trash, tone = ActionTone.Danger) { removingWish = wishId }
                 }
             }
         }

@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -157,6 +158,8 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
     }
     // Dolphin's GCI folders and Wii saves: the game their bundles are kept with on RomM is chosen here.
     var bundleFor by remember { mutableStateOf<Pair<String, DolphinBundleKind>?>(null) }
+    var removingFolder by remember { mutableStateOf<String?>(null) }
+    var applyHeldFor by remember { mutableStateOf<Int?>(null) }
     bundleFor?.let { (label, kind) ->
         emulatorFolders.firstOrNull { it.label == label }?.let { folder ->
             DolphinBundleDialog(
@@ -177,6 +180,28 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
         EmulatorPresetDialog(
             onPick = { preset -> viewModel.addEmulatorFolder(context, preset, uri); pickedEmulatorFolder = null },
             onDismiss = { pickedEmulatorFolder = null }
+        )
+    }
+    removingFolder?.let { label ->
+        ConfirmDialog(
+            title = stringResource(R.string.save_sync_emulator_remove),
+            message = stringResource(R.string.confirm_destructive_message),
+            confirmText = stringResource(R.string.save_sync_emulator_remove),
+            onConfirm = { viewModel.removeEmulatorFolder(context, label) },
+            onDismiss = { removingFolder = null },
+            icon = R.drawable.ic_trash,
+            destructive = true
+        )
+    }
+    applyHeldFor?.let { count ->
+        ConfirmDialog(
+            title = pluralStringResource(R.plurals.save_sync_held_title, count, count),
+            message = stringResource(R.string.confirm_destructive_message),
+            confirmText = stringResource(R.string.save_sync_held_apply),
+            onConfirm = { viewModel.applyHeldDeletions() },
+            onDismiss = { applyHeldFor = null },
+            icon = R.drawable.ic_warning,
+            destructive = true
         )
     }
 
@@ -209,11 +234,11 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
                     icon = R.drawable.ic_folder,
                     title = folder.label,
                     hint = listOfNotNull(folderLabel(folder.uri) ?: folder.uri, note).joinToString("\n"),
-                    onClick = { viewModel.removeEmulatorFolder(context, folder.label) },
+                    onClick = { removingFolder = folder.label },
                 ) {
                     ActionPill(
                         stringResource(R.string.save_sync_emulator_remove),
-                        { viewModel.removeEmulatorFolder(context, folder.label) },
+                        { removingFolder = folder.label },
                         icon = R.drawable.ic_trash,
                         tone = ActionTone.Danger
                     )
@@ -352,8 +377,8 @@ fun SaveSyncScreen(viewModel: SaveSyncViewModel = hiltViewModel()) {
                     icon = R.drawable.ic_warning,
                     title = pluralStringResource(R.plurals.save_sync_held_title, held.deletionsHeld, held.deletionsHeld),
                     hint = stringResource(R.string.save_sync_held_hint),
-                    onClick = viewModel::applyHeldDeletions,
-                ) { ActionPill(stringResource(R.string.save_sync_held_apply), viewModel::applyHeldDeletions, tone = ActionTone.Danger) }
+                    onClick = { applyHeldFor = held.deletionsHeld },
+                ) { ActionPill(stringResource(R.string.save_sync_held_apply), { applyHeldFor = held.deletionsHeld }, tone = ActionTone.Danger) }
             }
         }
         sync.last?.errors?.forEach { error ->

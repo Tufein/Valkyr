@@ -56,6 +56,7 @@ object SettingKeys {
     const val MANUALS_SOURCES = "manuals_sources"
     const val MANUALS_WITH_GAME = "manuals_with_game"
     const val MANUALS_CAP = "manuals_cap"
+    const val MANUALS_REMOVE_ALL = "manuals_remove_all"
     const val RESUME = "resume"
     const val REQUEUE = "requeue"
     const val AUTO_RETRY = "auto_retry"
@@ -196,6 +197,7 @@ object SearchIndex {
             setting(SettingKeys.MANUALS_WITH_GAME, R.string.man60_setting_with_game, R.string.man60_setting_with_game_hint, R.drawable.ic_description, R.string.man60_kw),
             setting(SettingKeys.PLAY_REMINDER, R.string.v101_setting, R.string.v101_setting_hint, R.drawable.ic_timer, R.string.v101_kw),
             setting(SettingKeys.MANUALS_CAP, R.string.man60_setting_cap, R.string.man60_setting_cap_hint, R.drawable.ic_storage, R.string.man60_kw),
+            setting(SettingKeys.MANUALS_REMOVE_ALL, R.string.man60_setting_remove_all, null, R.drawable.ic_trash, R.string.man60_kw),
 
             setting(SettingKeys.CONCURRENT, R.string.settings_concurrent_label, null, R.drawable.ic_downloading, R.string.find8_kw_concurrent),
             setting(SettingKeys.SPEED_LIMIT, R.string.settings_limit_label, R.string.settings43_limit_hint, R.drawable.ic_speed, R.string.find8_kw_speed),

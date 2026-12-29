@@ -24,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -200,19 +201,29 @@ fun RommScreen(viewModel: RommViewModel = hiltViewModel()) {
         }
         if (ui.url.startsWith("https://", ignoreCase = true)) add {
             val pinned = ui.trustFingerprint.isNotBlank()
+            var confirmForget by remember { mutableStateOf(false) }
             SettingRow(
                 icon = if (pinned) R.drawable.ic_verified else R.drawable.ic_lock,
                 title = stringResource(R.string.romm_cert),
                 about = stringResource(R.string.v106_about_dav_cert),
                 hint = if (pinned) stringResource(R.string.romm_cert_trusted_hint, CertTrust.format(ui.trustFingerprint).take(23) + "…") else stringResource(R.string.romm_cert_hint),
-                onClick = { if (pinned) viewModel.forgetTrust(context) else viewModel.checkCertificate(context, ui.url) },
+                onClick = { if (pinned) confirmForget = true else viewModel.checkCertificate(context, ui.url) },
             ) {
                 ActionPill(
                     stringResource(if (pinned) R.string.romm_cert_forget else R.string.romm_cert_check),
-                    { if (pinned) viewModel.forgetTrust(context) else viewModel.checkCertificate(context, ui.url) },
+                    { if (pinned) confirmForget = true else viewModel.checkCertificate(context, ui.url) },
                     tone = if (pinned) ActionTone.Danger else ActionTone.Neutral
                 )
             }
+            if (confirmForget) ConfirmDialog(
+                title = stringResource(R.string.romm_cert_forget),
+                message = stringResource(R.string.confirm_destructive_message),
+                confirmText = stringResource(R.string.dialog_confirm),
+                onConfirm = { viewModel.forgetTrust(context) },
+                onDismiss = { confirmForget = false },
+                icon = R.drawable.ic_lock,
+                destructive = true
+            )
         }
         add {
             SettingRow(

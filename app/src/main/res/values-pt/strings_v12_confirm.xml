@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="confirm_destructive_message">Tens a certeza? Isto não pode ser anulado.</string>
+</resources>

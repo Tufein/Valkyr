@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.tufein.valkyr.ui.screens.sources.components.ConfirmDialog
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -108,6 +109,7 @@ fun ProfilesScreen(viewModel: ProfilesViewModel = hiltViewModel()) {
     var editing by remember { mutableStateOf<Profile?>(null) }
     var askPinFor by remember { mutableStateOf<String?>(null) }
     var settingPin by remember { mutableStateOf(false) }
+    var deletingProfile by remember { mutableStateOf<Profile?>(null) }
     val locked by viewModel.restricted.collectAsStateWithLifecycle()
 
     fun switch(id: String) {
@@ -119,6 +121,17 @@ fun ProfilesScreen(viewModel: ProfilesViewModel = hiltViewModel()) {
         PinDialog(stringResource(R.string.profiles_enter_pin), onOk = { pin -> viewModel.switchTo(context, target, pin); askPinFor = null }, onDismiss = { askPinFor = null })
     }
     if (settingPin) PinDialog(stringResource(R.string.profiles_set_pin_title), allowEmpty = true, onOk = { viewModel.setPin(context, it); settingPin = false }, onDismiss = { settingPin = false })
+    deletingProfile?.let { p ->
+        ConfirmDialog(
+            title = stringResource(R.string.collections_delete_title, p.name),
+            message = stringResource(R.string.confirm_destructive_message),
+            confirmText = stringResource(R.string.dialog_delete),
+            onConfirm = { viewModel.delete(p.id); deletingProfile = null },
+            onDismiss = { deletingProfile = null },
+            icon = R.drawable.ic_trash,
+            destructive = true
+        )
+    }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 12.dp)) {
         ToolsTitle(stringResource(R.string.settings_profiles), icon = NavRoutes.Profiles.icon, subtitle = stringResource(R.string.profiles25_hint))
@@ -143,7 +156,7 @@ fun ProfilesScreen(viewModel: ProfilesViewModel = hiltViewModel()) {
                     if (activeId != p.id) ToolAction(stringResource(R.string.profiles_use), tone = ActionTone.Accent) { switch(p.id) }
                     if (!locked) {
                         ToolAction(stringResource(R.string.profiles_edit)) { editing = p }
-                        ToolAction(stringResource(R.string.profiles_delete), tone = ActionTone.Danger) { viewModel.delete(p.id) }
+                        ToolAction(stringResource(R.string.profiles_delete), tone = ActionTone.Danger) { deletingProfile = p }
                     }
                 }
             }
