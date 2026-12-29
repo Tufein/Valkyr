@@ -53,7 +53,9 @@ data class DownloadHistoryEntity(
         fileExtension = fileExtension,
         torrentFileIndex = torrentFileIndex,
         torrentMagnet = torrentMagnet,
-        expectedHash = expectedHash
+        expectedHash = expectedHash,
+        // Keep where the download came from when it is rebuilt for a retry after a restart.
+        sourceUrl = sourceUrl
     )
 
     /** In-flight statuses can't be resumed after a process death, so they come back as STOPPED. */

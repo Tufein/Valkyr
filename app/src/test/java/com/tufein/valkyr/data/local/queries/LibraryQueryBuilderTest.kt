@@ -117,7 +117,8 @@ class LibraryQueryBuilderTest {
         assertTrue(LibraryQueryBuilder.files(FileFilter(source = 1)).sql.contains("df.torrentFileIndex IS NOT NULL"))
         assertTrue(LibraryQueryBuilder.files(FileFilter(source = 2)).sql.contains("+df.isRomm = 1"))
         assertFalse(LibraryQueryBuilder.files(FileFilter(source = 2)).sql.contains("api/roms"))
-        assertFalse(LibraryQueryBuilder.files(FileFilter(source = 0)).sql.contains("isRomm"))
+        assertFalse(LibraryQueryBuilder.files(FileFilter(source = 0)).sql.contains("isRomm ="))
+        assertTrue(LibraryQueryBuilder.files(FileFilter(source = 0)).sql.contains("df.isRomm"))
     }
 
     @Test

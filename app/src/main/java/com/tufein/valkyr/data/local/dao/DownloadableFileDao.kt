@@ -293,6 +293,10 @@ data class DownloadableFileWithTagsResult(
     val torrentMagnet: String?,
     val expectedHash: String?,
     val firstSeenAt: Long,
+    val sourceUrl: String,
+    val searchKey: String,
+    val searchWords: String,
+    val isRomm: Boolean,
     val tags: String?
 )
 

@@ -84,7 +84,7 @@ object LibraryQueryBuilder {
         val offset: Int = 0
     )
 
-    private const val COLUMNS = "id, name, fileName, consoleId, downloadUrl, fileSize, fileExtension, torrentFileIndex, torrentMagnet, expectedHash, firstSeenAt"
+    private const val COLUMNS = "id, name, fileName, consoleId, downloadUrl, fileSize, fileExtension, torrentFileIndex, torrentMagnet, expectedHash, firstSeenAt, sourceUrl, searchKey, searchWords, isRomm"
 
     /** ORDER BY terms for [sort]; ties end in name and id so paging with OFFSET is stable. */
     fun orderBy(sort: Int, alias: String): String {

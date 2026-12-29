@@ -87,7 +87,11 @@ class DownloadableFileRepository @Inject constructor(
                     torrentFileIndex = result.torrentFileIndex,
                     torrentMagnet = result.torrentMagnet,
                     expectedHash = result.expectedHash,
-                    firstSeenAt = result.firstSeenAt
+                    firstSeenAt = result.firstSeenAt,
+                    sourceUrl = result.sourceUrl,
+                    searchKey = result.searchKey,
+                    searchWords = result.searchWords,
+                    isRomm = result.isRomm
                 ),
                 tags = result.tags?.split("|")?.filter { it.isNotBlank() } ?: emptyList()
             )
