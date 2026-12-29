@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full-backup rules (Android 11 and older). The cloud backup passphrase and this device's id stay on the device. -->
+<!-- Full-backup rules (Android 11 and older). 12.0: credentials, the library database, preferences,
+     torrent metadata and the scan/track history stay on the device. Valkyr has its own encrypted
+     cloud backups and an explicit export for moving settings. -->
 <full-backup-content>
     <exclude domain="file" path="datastore/dav_device.preferences_pb"/>
-    <!-- The "Set up a new handheld" progress belongs to this handheld only. -->
+    <exclude domain="file" path="datastore/dav_mirror.preferences_pb"/>
     <exclude domain="file" path="datastore/new_handheld.preferences_pb"/>
+    <exclude domain="file" path="datastore/new_device_flow.preferences_pb"/>
+    <exclude domain="file" path="datastore/user_settings.preferences_pb"/>
+    <exclude domain="file" path="datastore/secrets.preferences_pb"/>
+    <exclude domain="database" path="."/>
+    <exclude domain="file" path="torrents"/>
+    <exclude domain="file" path="torrent_meta"/>
+    <exclude domain="file" path="source_track.json"/>
+    <exclude domain="file" path="source_scan_results.json"/>
+    <exclude domain="sharedpref" path="."/>
 </full-backup-content>

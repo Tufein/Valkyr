@@ -94,7 +94,12 @@ class ProfileService @Inject constructor(private val settings: AppSettings, priv
             val all = Profiles.fromJson(settings.profiles.first())
             if (id.isNotEmpty() && all.none { it.id == id }) return@withLock false
             val leavingRestricted = Profiles.restrictionsOf(all, stored).active && id != stored
-            if (leavingRestricted && !Profiles.pinMatches(pin, settings.profilePinHash.first())) return@withLock false
+            if (leavingRestricted) {
+                val storedHash = settings.profilePinHash.first()
+                if (!Profiles.pinMatches(pin, storedHash)) return@withLock false
+                // 12.0: a PIN from the old fixed-salt format is rehashed in the slow salted format after a good check.
+                Profiles.upgradedPinHash(pin, storedHash)?.let { settings.setProfilePinHash(it) }
+            }
             favourites.setActive(PersonalProfileEntity(activeId = id))
             try { settings.setActiveProfile(id) }
             catch (e: Exception) { favourites.setActive(PersonalProfileEntity(activeId = stored)); throw e }

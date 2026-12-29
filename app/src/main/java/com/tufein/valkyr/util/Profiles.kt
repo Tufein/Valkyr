@@ -78,6 +78,16 @@ object Profiles {
         return "pbkdf2$$PBKDF2_ROUNDS$${hex(salt)}$${hex(pbkdf2(pin.trim(), salt, PBKDF2_ROUNDS))}"
     }
 
+    /** True for a hash in the old (3.0.0) fixed-salt SHA-256 format that [pinMatches] still accepts. */
+    fun isLegacyPinHash(hash: String): Boolean = hash.isNotEmpty() && !hash.startsWith("pbkdf2$")
+
+    /**
+     * 12.0: after [pin] matched a legacy [current] hash, the new salted hash to store instead (null when the
+     * hash was not legacy or the PIN is wrong). A PIN set before 4.0 is upgraded once, on the first good check.
+     */
+    fun upgradedPinHash(pin: String, current: String): String? =
+        if (isLegacyPinHash(current) && pinMatches(pin, current)) pinHash(pin.trim()) else null
+
     /** True when [pin] belongs to [hash]; an empty [hash] means no PIN is set. */
     fun pinMatches(pin: String, hash: String): Boolean {
         if (hash.isEmpty()) return true

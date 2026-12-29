@@ -39,4 +39,15 @@ class ProfilesTest {
         assertFalse(Profiles.pinMatches("0000", legacy))
         assertFalse(Profiles.pinMatches("1234", "pbkdf2\$broken"))
     }
+
+    @Test fun `a legacy fixed salt pin hash is upgraded after a good check`() {
+        val legacy = MessageDigest.getInstance("SHA-256").digest("dogmatix-profile:1234".toByteArray()).joinToString("") { "%02x".format(it) }
+        assertTrue(Profiles.isLegacyPinHash(legacy))
+        val upgraded = Profiles.upgradedPinHash("1234", legacy)!!
+        assertTrue("upgraded hash uses the salted format", upgraded.startsWith("pbkdf2$"))
+        assertTrue(Profiles.pinMatches("1234", upgraded))
+        assertFalse(Profiles.isLegacyPinHash(upgraded))
+        assertTrue("a wrong PIN never upgrades", Profiles.upgradedPinHash("0000", legacy) == null)
+        assertTrue("a current hash is left alone", Profiles.upgradedPinHash("1234", upgraded) == null)
+    }
 }
