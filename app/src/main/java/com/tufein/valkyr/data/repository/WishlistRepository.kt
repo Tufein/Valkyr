@@ -116,8 +116,7 @@ class WishlistRepository @Inject constructor(
         val clean = title.trim()
         if (clean.length < 2) return false
         val entry = WishlistEntity(title = clean, consoleId = consoleId?.takeIf { it.isNotBlank() })
-        if (dao.getAll().any { it.key == entry.key && it.consoleId == entry.consoleId }) return false
-        dao.upsert(entry)
+        if (dao.insertIfAbsent(entry) == null) return false
         // Already on the server: the list shows it, no alert for it later.
         runCatching {
             if (WishlistMatch.inRomm(entry.title, entry.consoleId, rommLibrary.get().keys.value)) {

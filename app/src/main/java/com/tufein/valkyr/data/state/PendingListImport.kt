@@ -1,5 +1,6 @@
 package com.tufein.valkyr.data.state
 
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -8,10 +9,10 @@ data class ListImportRequest(val titles: List<String>, val consoleId: String?)
 
 @Singleton
 class PendingListImport @Inject constructor() {
-    @Volatile private var request: ListImportRequest? = null
+    private val request = AtomicReference<ListImportRequest?>(null)
 
-    fun submit(request: ListImportRequest) { this.request = request }
+    fun submit(request: ListImportRequest) { this.request.set(request) }
 
-    /** The waiting list, once. */
-    fun consume(): ListImportRequest? = request.also { request = null }
+    /** The waiting list, once (an atomic take, so two callers never both get it). */
+    fun consume(): ListImportRequest? = request.getAndSet(null)
 }

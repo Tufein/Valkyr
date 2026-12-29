@@ -6,10 +6,13 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,20 +45,31 @@ data class SourceScanResult(
 @Singleton
 class SourceScanResults @Inject constructor(@param:ApplicationContext context: Context) {
     private val file = File(context.filesDir, "source_scan_results.json")
-    private val _results = MutableStateFlow(load())
+    private val _results = MutableStateFlow<Map<String, SourceScanResult>>(emptyMap())
     val results: StateFlow<Map<String, SourceScanResult>> = _results.asStateFlow()
+    /** Guards the state change together with its write, so the file always matches the newest map. */
+    private val lock = Any()
 
-    fun record(consoleId: String, url: String, result: SourceScanResult) {
-        _results.update { all ->
-            val before = all[key(consoleId, url)]?.history.orEmpty()
-            all + (key(consoleId, url) to result.copy(history = com.tufein.valkyr.util.SourceHealth.append(before, com.tufein.valkyr.util.SourceHealth.Outcome(result.at, result.failure))))
+    init {
+        // Read the file off the main thread; anything recorded before the load finishes wins.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val loaded = load()
+            synchronized(lock) { _results.value = loaded + _results.value }
         }
-        save(_results.value)
     }
 
-    fun forget(consoleId: String) {
-        _results.update { all -> all.filterKeys { !it.startsWith("$consoleId|") } }
-        save(_results.value)
+    fun record(consoleId: String, url: String, result: SourceScanResult) = synchronized(lock) {
+        val k = key(consoleId, url)
+        val before = _results.value[k]?.history.orEmpty()
+        val next = _results.value + (k to result.copy(history = com.tufein.valkyr.util.SourceHealth.append(before, com.tufein.valkyr.util.SourceHealth.Outcome(result.at, result.failure))))
+        _results.value = next
+        save(next)
+    }
+
+    fun forget(consoleId: String) = synchronized(lock) {
+        val next = _results.value.filterKeys { !it.startsWith("$consoleId|") }
+        _results.value = next
+        save(next)
     }
 
     fun get(consoleId: String, url: String): SourceScanResult? = _results.value[key(consoleId, url)]

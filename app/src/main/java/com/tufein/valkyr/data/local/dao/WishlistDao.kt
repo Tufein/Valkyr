@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.tufein.valkyr.data.local.entity.WishlistEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -18,6 +19,13 @@ interface WishlistDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entry: WishlistEntity): Long
+
+    /** Adds [entry] unless the same title (by search key) and console are already on the list. */
+    @Transaction
+    suspend fun insertIfAbsent(entry: WishlistEntity): Long? {
+        if (getAll().any { it.key == entry.key && it.consoleId == entry.consoleId }) return null
+        return upsert(entry)
+    }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(entries: List<WishlistEntity>)

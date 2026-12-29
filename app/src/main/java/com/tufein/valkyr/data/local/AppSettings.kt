@@ -33,8 +33,9 @@ class AppSettings @Inject constructor(@param:ApplicationContext private val cont
         private set
     init {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            context.dataStore.data.collect {
-                profileLock.withLock { activeProfileSnapshot = context.dataStore.data.first()[Keys.ACTIVE_PROFILE].orEmpty() }
+            context.dataStore.data.collect { preferences ->
+                val active = preferences[Keys.ACTIVE_PROFILE].orEmpty()
+                profileLock.withLock { activeProfileSnapshot = active }
             }
         }
     }

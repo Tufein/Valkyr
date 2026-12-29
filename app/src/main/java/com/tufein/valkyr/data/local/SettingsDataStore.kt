@@ -162,8 +162,8 @@ class SettingsDataStore @Inject constructor(
     /** consoleId → RomM platform id. */
     val rommPlatformMap: Flow<Map<String, Int>> = context.dataStore.data.map { preferences ->
         (preferences[SettingsKeys.ROMM_PLATFORM_MAP] ?: emptySet()).mapNotNull {
-            val (key, value) = it.split(":", limit = 2)
-            value.toIntOrNull()?.let { id -> key to id }
+            val parts = it.split(":", limit = 2).takeIf { parts -> parts.size == 2 } ?: return@mapNotNull null
+            parts[1].toIntOrNull()?.let { id -> parts[0] to id }
         }.toMap()
     }
     /** consoleId → epoch millis of its last source scan. */
@@ -174,10 +174,10 @@ class SettingsDataStore @Inject constructor(
         }.toMap()
     }
     val consoleDownloadDirectories: Flow<Map<String, String>> = context.dataStore.data.map { preferences ->
-        (preferences[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] ?: emptySet()).associate {
-            val (key, value) = it.split(":", limit = 2)
-            key to value
-        }
+        (preferences[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] ?: emptySet()).mapNotNull {
+            val parts = it.split(":", limit = 2).takeIf { parts -> parts.size == 2 } ?: return@mapNotNull null
+            parts[0] to parts[1]
+        }.toMap()
     }
 
     suspend fun updateDownloadDirectory(path: String) = context.dataStore.edit { it[SettingsKeys.DOWNLOAD_DIRECTORY] = path }

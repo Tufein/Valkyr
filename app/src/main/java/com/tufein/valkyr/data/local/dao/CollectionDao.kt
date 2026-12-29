@@ -37,6 +37,13 @@ interface CollectionDao {
     @Insert
     suspend fun insert(collection: CollectionEntity): Long
 
+    /** Creates [name] unless a collection with that name (case-insensitive) exists; returns its id. */
+    @Transaction
+    suspend fun createIfAbsent(name: String): Long {
+        getAll().firstOrNull { it.name.equals(name, ignoreCase = true) }?.let { return it.id }
+        return insert(CollectionEntity(name = name))
+    }
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(collection: CollectionEntity): Long
 
@@ -60,6 +67,15 @@ interface CollectionDao {
         if (itemsOf(id).map { it.consoleId to it.fileName }.toSet() == items.map { it.consoleId to it.fileName }.toSet()) return
         clearItems(id)
         addItems(items)
+    }
+
+    /** Puts the game in the collection or takes it out, as one transaction; returns whether it is in it now. */
+    @Transaction
+    suspend fun toggleItem(collectionId: Long, consoleId: String, fileName: String): Boolean {
+        val inIt = collectionId in collectionsOf(consoleId, fileName)
+        if (inIt) removeItem(collectionId, consoleId, fileName)
+        else addItem(CollectionItemEntity(collectionId, consoleId, fileName))
+        return !inIt
     }
 
     @Query("DELETE FROM collections WHERE id = :id")

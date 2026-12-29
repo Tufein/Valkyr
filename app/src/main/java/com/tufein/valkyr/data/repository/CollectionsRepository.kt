@@ -24,8 +24,7 @@ class CollectionsRepository @Inject constructor(private val dao: CollectionDao) 
     suspend fun create(name: String): Long? {
         val clean = name.trim().take(60)
         if (clean.isEmpty()) return null
-        dao.getAll().firstOrNull { it.name.equals(clean, ignoreCase = true) }?.let { return it.id }
-        return dao.insert(CollectionEntity(name = clean))
+        return dao.createIfAbsent(clean)
     }
 
     suspend fun rename(id: Long, name: String) {
@@ -38,12 +37,8 @@ class CollectionsRepository @Inject constructor(private val dao: CollectionDao) 
     suspend fun collectionsOf(file: DownloadableFileEntity): Set<Long> = dao.collectionsOf(file.consoleId, file.fileName).toSet()
 
     /** Puts [file] in or takes it out of collection [id]; returns whether it is in it now. */
-    suspend fun toggle(id: Long, file: DownloadableFileEntity): Boolean {
-        val inIt = id in collectionsOf(file)
-        if (inIt) dao.removeItem(id, file.consoleId, file.fileName)
-        else dao.addItem(CollectionItemEntity(id, file.consoleId, file.fileName))
-        return !inIt
-    }
+    suspend fun toggle(id: Long, file: DownloadableFileEntity): Boolean =
+        dao.toggleItem(id, file.consoleId, file.fileName)
 
     suspend fun identities(): Map<Long, String> = dao.getAll().associate { it.id to it.name }
 
