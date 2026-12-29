@@ -26,7 +26,10 @@ import javax.inject.Singleton
 
 /** Settings stored next to [SettingsDataStore], in the same preferences file. */
 @Singleton
-class AppSettings @Inject constructor(@param:ApplicationContext private val context: Context) {
+class AppSettings @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val secretStore: SecretStore
+) {
 
     private val profileLock = Mutex()
     @Volatile var activeProfileSnapshot: String? = null
@@ -137,7 +140,7 @@ class AppSettings @Inject constructor(@param:ApplicationContext private val cont
     val wishlistAutoDownload: Flow<Boolean> = context.dataStore.data.map { it[Keys.WISHLIST_AUTO_DOWNLOAD] ?: false }
     val raUser: Flow<String> = context.dataStore.data.map { it[Keys.RA_USER] ?: "" }
     /** RetroAchievements web API key (the user's own, from their RA control panel). */
-    val raKey: Flow<String> = context.dataStore.data.map { it[Keys.RA_KEY] ?: "" }
+    val raKey: Flow<String> = secretStore.flow(Keys.RA_KEY)
     /** Write a .m3u playlist when a finished download completes a multi-disc game. */
     val autoM3u: Flow<Boolean> = context.dataStore.data.map { it[Keys.AUTO_M3U] ?: true }
     /** One notification when a run of downloads is done (see [com.tufein.valkyr.data.service.QueueSummaryService]). */
@@ -180,7 +183,10 @@ class AppSettings @Inject constructor(@param:ApplicationContext private val cont
     suspend fun setPegasusArtwork(on: Boolean) = context.dataStore.edit { it[Keys.PEGASUS_ARTWORK] = on }
     suspend fun setRetroArchThumbnailsDir(uri: String) = context.dataStore.edit { it[Keys.RETROARCH_THUMBNAILS_DIR] = uri }
     suspend fun setWishlistAutoDownload(on: Boolean) = context.dataStore.edit { it[Keys.WISHLIST_AUTO_DOWNLOAD] = on }
-    suspend fun setRetroAchievements(user: String, key: String) = context.dataStore.edit { it[Keys.RA_USER] = user.trim(); it[Keys.RA_KEY] = key.trim() }
+    suspend fun setRetroAchievements(user: String, key: String) {
+        secretStore.put(Keys.RA_KEY, key.trim())
+        context.dataStore.edit { it[Keys.RA_USER] = user.trim() }
+    }
     suspend fun setAutoM3u(on: Boolean) = context.dataStore.edit { it[Keys.AUTO_M3U] = on }
     suspend fun setQueueSummary(on: Boolean) = context.dataStore.edit { it[Keys.QUEUE_SUMMARY] = on }
     suspend fun setAutoRetryFailed(on: Boolean) = context.dataStore.edit { it[Keys.AUTO_RETRY] = on }

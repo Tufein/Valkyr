@@ -18,7 +18,7 @@ object SettingSchema {
             auto_scan_hours concurrent_downloads dav_last_shared_added dav_last_shared_removed dav_last_sync_added
             dav_last_sync_removed dav_sync_held_back download_night_end download_night_start last_seen_version_code tour_seen_version
             max_search_results metadata_timeout_s min_free_gb offline_collections_cap offline_collections_reserve_gb
-            per_server_limit power_battery_percent save_sync_bg_interval_h smart_storage_recent_days text_size_percent
+            per_server_limit power_battery_percent save_sync_bg_interval_h secrets_migration_version smart_storage_recent_days text_size_percent
         """)
         keys("l", """
             auto_backup_last auto_scan_last dav_last_backup_at dav_last_backup_bytes dav_last_backup_error_at dav_last_shared_at

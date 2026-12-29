@@ -31,7 +31,7 @@ import javax.inject.Singleton
  * its name and id, the backup passphrase and the last results. Its own file, so neither a backup
  * nor a restore (which clears `user_settings`) ever touches it.
  */
-private val Context.davDeviceStore by preferencesDataStore(name = "dav_device")
+internal val Context.davDeviceStore by preferencesDataStore(name = "dav_device")
 
 /** The WebDAV connection as the client needs it. */
 data class CloudConfig(
@@ -102,7 +102,10 @@ data class CloudRecords(
  * device's name.
  */
 @Singleton
-class CloudSettings @Inject constructor(@param:ApplicationContext private val context: Context) {
+class CloudSettings @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val secretStore: SecretStore
+) {
 
     private object Keys {
         val URL = stringPreferencesKey(CloudSettingKeys.URL)
@@ -151,7 +154,7 @@ class CloudSettings @Inject constructor(@param:ApplicationContext private val co
     val server: Flow<String> = context.dataStore.data.map { it[Keys.URL] ?: "" }
     val user: Flow<String> = context.dataStore.data.map { it[Keys.USER] ?: "" }
     /** The (app) password for the WebDAV login. Secret: never logged, redacted from diagnostics. */
-    val password: Flow<String> = context.dataStore.data.map { it[Keys.PASSWORD] ?: "" }
+    val password: Flow<String> = secretStore.flow(Keys.PASSWORD)
     val folder: Flow<String> = context.dataStore.data.map { it[Keys.FOLDER] ?: WebDavPaths.DEFAULT_FOLDER }
     /** Daily encrypted backup to the server (on Wi-Fi, while charging). */
     val autoBackup: Flow<Boolean> = context.dataStore.data.map { it[Keys.AUTO_BACKUP] ?: false }
@@ -168,11 +171,11 @@ class CloudSettings @Inject constructor(@param:ApplicationContext private val co
     /** The certificate the user confirmed for the server (see [CertTrust]); empty when none. */
     val trustFingerprint: Flow<String> = context.dataStore.data.map { it[Keys.TRUST] ?: "" }
 
-    val config: Flow<CloudConfig> = context.dataStore.data.map { p ->
+    val config: Flow<CloudConfig> = combine(context.dataStore.data, password) { p, pwd ->
         CloudConfig(
             server = p[Keys.URL] ?: "",
             user = p[Keys.USER] ?: "",
-            password = p[Keys.PASSWORD] ?: "",
+            password = pwd,
             folder = p[Keys.FOLDER] ?: WebDavPaths.DEFAULT_FOLDER,
             trustFingerprint = p[Keys.TRUST] ?: ""
         )
@@ -198,7 +201,7 @@ class CloudSettings @Inject constructor(@param:ApplicationContext private val co
         if (originOf(old) != originOf(clean)) it.remove(Keys.TRUST)
     }
     suspend fun setUser(value: String) = context.dataStore.edit { it[Keys.USER] = value.trim() }
-    suspend fun setPassword(value: String) = context.dataStore.edit { it[Keys.PASSWORD] = value }
+    suspend fun setPassword(value: String) { secretStore.put(Keys.PASSWORD, value) }
     suspend fun setFolder(value: String) = context.dataStore.edit {
         it[Keys.FOLDER] = WebDavPaths.folderSegments(value).joinToString("/").ifEmpty { WebDavPaths.DEFAULT_FOLDER }
     }
@@ -218,7 +221,7 @@ class CloudSettings @Inject constructor(@param:ApplicationContext private val co
         return CloudSyncedSettings(
             server = p[Keys.URL] ?: "",
             user = p[Keys.USER] ?: "",
-            password = p[Keys.PASSWORD] ?: "",
+            password = secretStore.get(Keys.PASSWORD),
             folder = p[Keys.FOLDER] ?: WebDavPaths.DEFAULT_FOLDER,
             autoBackup = p[Keys.AUTO_BACKUP] ?: false,
             keep = p[Keys.KEEP] ?: CloudBackupNames.DEFAULT_KEEP,
@@ -229,26 +232,28 @@ class CloudSettings @Inject constructor(@param:ApplicationContext private val co
         )
     }
 
-    suspend fun restoreSnapshot(s: CloudSyncedSettings) = context.dataStore.edit {
-        it[Keys.URL] = s.server
-        it[Keys.USER] = s.user
-        it[Keys.PASSWORD] = s.password
-        it[Keys.FOLDER] = s.folder
-        it[Keys.AUTO_BACKUP] = s.autoBackup
-        it[Keys.KEEP] = s.keep
-        it[Keys.DEVICE_SYNC] = s.deviceSync
-        if (s.trustFingerprint.isEmpty()) it.remove(Keys.TRUST) else it[Keys.TRUST] = s.trustFingerprint
-        it[Keys.SHARED_LIST] = s.sharedList
-        it[Keys.SHARED_NAME] = s.sharedName
+    suspend fun restoreSnapshot(s: CloudSyncedSettings) {
+        context.dataStore.edit {
+            it[Keys.URL] = s.server
+            it[Keys.USER] = s.user
+            it[Keys.FOLDER] = s.folder
+            it[Keys.AUTO_BACKUP] = s.autoBackup
+            it[Keys.KEEP] = s.keep
+            it[Keys.DEVICE_SYNC] = s.deviceSync
+            if (s.trustFingerprint.isEmpty()) it.remove(Keys.TRUST) else it[Keys.TRUST] = s.trustFingerprint
+            it[Keys.SHARED_LIST] = s.sharedList
+            it[Keys.SHARED_NAME] = s.sharedName
+        }
+        secretStore.put(Keys.PASSWORD, s.password)
     }
 
     // ---- This device only (dav_device) --------------------------------------------------------
 
-    /** The passphrase the cloud backups are encrypted with. Secret; on this device only. */
-    val passphrase: Flow<String> = local.data.map { it[LocalKeys.PASSPHRASE] ?: "" }
+    /** The passphrase the cloud backups are encrypted with. Secret; stored encrypted on this device only. */
+    val passphrase: Flow<String> = secretStore.flow(LocalKeys.PASSPHRASE)
     val hasPassphrase: Flow<Boolean> = passphrase.map { it.isNotEmpty() }.distinctUntilChanged()
 
-    suspend fun setPassphrase(value: String) = local.edit { it[LocalKeys.PASSPHRASE] = value }
+    suspend fun setPassphrase(value: String) { secretStore.put(LocalKeys.PASSPHRASE, value) }
 
     /** The name other devices and the backup list show for this one. */
     val deviceName: Flow<String> = local.data.map { it[LocalKeys.DEVICE_NAME]?.takeIf { n -> n.isNotBlank() } ?: defaultDeviceName() }

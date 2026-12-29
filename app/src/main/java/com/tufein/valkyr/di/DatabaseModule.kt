@@ -14,6 +14,7 @@ import com.tufein.valkyr.data.local.dao.CoverDao
 import com.tufein.valkyr.data.local.dao.GameOverrideDao
 import com.tufein.valkyr.data.local.dao.ManufacturerDao
 import com.tufein.valkyr.data.local.dao.WishlistDao
+import com.tufein.valkyr.data.local.SecretStore
 import com.tufein.valkyr.data.local.SettingsDataStore
 import com.tufein.valkyr.data.repository.DownloadRepository
 import com.tufein.valkyr.data.repository.DownloadRepositoryImpl
@@ -74,7 +75,10 @@ object DatabaseModule {
     fun provideGameOverrideDao(db: DogmatixDatabase): GameOverrideDao = db.gameOverrideDao()
     @Provides
     @Singleton
-    fun provideSettingsDataStore(@ApplicationContext context: Context): SettingsDataStore = SettingsDataStore(context)
+    fun provideSettingsDataStore(
+        @ApplicationContext context: Context,
+        secretStore: SecretStore
+    ): SettingsDataStore = SettingsDataStore(context, secretStore)
 
     @Provides
     @Singleton

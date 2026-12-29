@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.tufein.valkyr.util.RommRemoteInstall
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -21,7 +22,10 @@ import javax.inject.Singleton
  * app uses: RomM only lets a token that is bound to a device claim installs.
  */
 @Singleton
-class RommDeviceSettings @Inject constructor(@param:ApplicationContext private val context: Context) {
+class RommDeviceSettings @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val secretStore: SecretStore
+) {
 
     private val enabledKey = booleanPreferencesKey(RommRemoteInstall.ENABLED_KEY)
     private val tokenKey = stringPreferencesKey(RommRemoteInstall.DEVICE_TOKEN_KEY)
@@ -35,17 +39,21 @@ class RommDeviceSettings @Inject constructor(@param:ApplicationContext private v
         val paired: Boolean get() = token.isNotBlank() && deviceId.isNotBlank()
     }
 
-    val pairing: Flow<Pairing> = context.dataStore.data.map { Pairing(it[tokenKey].orEmpty(), it[deviceKey].orEmpty()) }.distinctUntilChanged()
+    val pairing: Flow<Pairing> = combine(context.dataStore.data, secretStore.flow(tokenKey)) { prefs, token ->
+        Pairing(token, prefs[deviceKey].orEmpty())
+    }.distinctUntilChanged()
 
     suspend fun setEnabled(on: Boolean) { context.dataStore.edit { it[enabledKey] = on } }
 
     suspend fun savePairing(token: String, deviceId: String) {
-        context.dataStore.edit { it[tokenKey] = token; it[deviceKey] = deviceId }
+        secretStore.put(tokenKey, token)
+        context.dataStore.edit { it[deviceKey] = deviceId }
     }
 
     /** Forgets the token and the device id (the server keeps the device until it is removed in RomM). */
     suspend fun clearPairing() {
-        context.dataStore.edit { it.remove(tokenKey); it.remove(deviceKey) }
+        secretStore.remove(tokenKey)
+        context.dataStore.edit { it.remove(deviceKey) }
     }
 
     /**

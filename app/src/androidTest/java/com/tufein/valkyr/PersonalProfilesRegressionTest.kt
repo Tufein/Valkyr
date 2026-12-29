@@ -57,7 +57,7 @@ class PersonalProfilesRegressionTest {
     }
 
     @Test fun queuedActionsKeepTheInitiatingProfileAcrossAnImmediateSwitch() = runBlocking {
-        val settings = AppSettings(context)
+        val settings = AppSettings(context, SecretStore(context))
         val before = settings.activeProfile.first()
         val dir = File(context.cacheDir, "history-switch-${UUID.randomUUID()}").apply { mkdirs() }
         val isolated = object : ContextWrapper(context) { override fun getFilesDir() = dir }
@@ -74,7 +74,7 @@ class PersonalProfilesRegressionTest {
     }
 
     @Test fun clearingOneProfilesHistoryRetainsOtherProfilesAfterRestart() = runBlocking {
-        val settings = AppSettings(context)
+        val settings = AppSettings(context, SecretStore(context))
         val before = settings.activeProfile.first()
         val dir = File(context.cacheDir, "history-profiles-${UUID.randomUUID()}").apply { mkdirs() }
         val isolated = object : ContextWrapper(context) { override fun getFilesDir() = dir }

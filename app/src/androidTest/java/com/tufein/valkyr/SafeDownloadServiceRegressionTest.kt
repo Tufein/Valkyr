@@ -5,6 +5,7 @@ import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tufein.valkyr.data.local.AppSettings
+import com.tufein.valkyr.data.local.SecretStore
 import com.tufein.valkyr.data.local.SettingsDataStore
 import com.tufein.valkyr.data.local.entity.DownloadableFileEntity
 import com.tufein.valkyr.data.model.DownloadFailureCategory
@@ -40,8 +41,9 @@ class SafeDownloadServiceRegressionTest {
 
     private fun fixture(test: suspend (DownloadService, DocumentFile, String, String) -> Unit) = runBlocking {
         val downloads = EntryPointAccessors.fromApplication(context.applicationContext, NotificationActionEntryPoint::class.java).downloads()
-        val settings = AppSettings(context)
-        val repository = SettingsRepositoryImpl(SettingsDataStore(context))
+        val secretStore = SecretStore(context)
+        val settings = AppSettings(context, secretStore)
+        val repository = SettingsRepositoryImpl(SettingsDataStore(context, secretStore))
         val autoBefore = settings.autoRetryFailed.first()
         val heldBefore = settings.queueHeld.first()
         val freeBefore = settings.minFreeGb.first()

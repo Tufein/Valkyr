@@ -15,9 +15,11 @@ minimal issue asking for a private contact rather than describing the exploit.
   datastore that can hold a credential (`user_settings`, `dav_device`, `dav_mirror`, `new_handheld`,
   `new_device_flow`, and the `secrets` store reserved for the encrypted vault), the library database,
   `shared_prefs`, torrent metadata and the scan/track history files. Moving data between devices is
-  done with Valkyr's own encrypted cloud backup or an explicit settings export. Keys are still stored
-  as plain preferences on the device until the planned encrypted secret store lands: treat a rooted
-  device or an exported settings file as a credential bundle.
+  done with Valkyr's own encrypted cloud backup or an explicit settings export. All credentials and
+  API keys on the device are encrypted in `secrets` with an Android Keystore AES-256-GCM master
+  key (and migrated out of `user_settings`, `dav_device`, and `dav_mirror` on first use); treat an
+  exported settings file (which includes your TorBox, Real-Debrid, RomM, and RetroAchievements
+  tokens) as a credential bundle.
 - **Cleartext is allowed for all hosts** (`usesCleartextTraffic="true"`), not only for a LAN RomM
   server. A per-domain network security configuration would keep HTTP where it is actually needed.
 - **Everything you add is trusted input.** Sources, torrent trackers and archive contents come from

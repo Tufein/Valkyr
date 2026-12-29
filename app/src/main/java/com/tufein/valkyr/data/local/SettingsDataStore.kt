@@ -94,7 +94,8 @@ fun defaultFavoriteLanguages(): Set<String> =
 
 @Singleton
 class SettingsDataStore @Inject constructor(
-    @param:ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context,
+    private val secretStore: SecretStore
 ) {
     val downloadDirectory: Flow<String> = context.dataStore.data.map { 
         it[SettingsKeys.DOWNLOAD_DIRECTORY] ?: "" 
@@ -134,14 +135,14 @@ class SettingsDataStore @Inject constructor(
         it[SettingsKeys.DEBRID_PROVIDER]?.let(DebridProvider::fromName)
             ?: if (it[SettingsKeys.TORBOX_ENABLED] == true) DebridProvider.TORBOX else DebridProvider.NONE
     }
-    val torboxApiKey: Flow<String> = context.dataStore.data.map { it[SettingsKeys.TORBOX_API_KEY] ?: "" }
-    val realDebridApiKey: Flow<String> = context.dataStore.data.map { it[SettingsKeys.REAL_DEBRID_API_KEY] ?: "" }
+    val torboxApiKey: Flow<String> = secretStore.flow(SettingsKeys.TORBOX_API_KEY)
+    val realDebridApiKey: Flow<String> = secretStore.flow(SettingsKeys.REAL_DEBRID_API_KEY)
     val esdeDirectory: Flow<String> = context.dataStore.data.map { it[SettingsKeys.ESDE_DIRECTORY] ?: "" }
     val iisuDirectory: Flow<String> = context.dataStore.data.map { it[SettingsKeys.IISU_DIRECTORY] ?: "" }
     val rommEnabled: Flow<Boolean> = context.dataStore.data.map { it[SettingsKeys.ROMM_ENABLED] ?: true }
     /** The saved address, whatever the switch says (see [com.tufein.valkyr.util.RommSwitch]). */
     val rommUrl: Flow<String> = context.dataStore.data.map { it[SettingsKeys.ROMM_URL] ?: "" }
-    val rommToken: Flow<String> = context.dataStore.data.map { it[SettingsKeys.ROMM_TOKEN] ?: "" }
+    val rommToken: Flow<String> = secretStore.flow(SettingsKeys.ROMM_TOKEN)
     val rommAutoUpload: Flow<Boolean> = context.dataStore.data.map { it[SettingsKeys.ROMM_AUTO_UPLOAD] ?: false }
     val saveSyncSavesDir: Flow<String> = context.dataStore.data.map { it[SettingsKeys.SAVE_SYNC_SAVES_DIR] ?: "" }
     val saveSyncStatesDir: Flow<String> = context.dataStore.data.map { it[SettingsKeys.SAVE_SYNC_STATES_DIR] ?: "" }
@@ -194,13 +195,13 @@ class SettingsDataStore @Inject constructor(
     suspend fun setFavoriteLanguages(tags: Set<String>) = context.dataStore.edit { it[stringSetPreferencesKey(PersonalPreferences.prefix(it) + "favorite_languages")] = tags }
     suspend fun setOnboardingDone(done: Boolean) = context.dataStore.edit { it[SettingsKeys.ONBOARDING_DONE] = done }
     suspend fun setDebridProvider(provider: DebridProvider) = context.dataStore.edit { it[SettingsKeys.DEBRID_PROVIDER] = provider.name }
-    suspend fun setTorboxApiKey(key: String) = context.dataStore.edit { it[SettingsKeys.TORBOX_API_KEY] = key.trim() }
-    suspend fun setRealDebridApiKey(key: String) = context.dataStore.edit { it[SettingsKeys.REAL_DEBRID_API_KEY] = key.trim() }
+    suspend fun setTorboxApiKey(key: String) = secretStore.put(SettingsKeys.TORBOX_API_KEY, key.trim())
+    suspend fun setRealDebridApiKey(key: String) = secretStore.put(SettingsKeys.REAL_DEBRID_API_KEY, key.trim())
     suspend fun setEsdeDirectory(uri: String) = context.dataStore.edit { it[SettingsKeys.ESDE_DIRECTORY] = uri }
     suspend fun setIisuDirectory(uri: String) = context.dataStore.edit { it[SettingsKeys.IISU_DIRECTORY] = uri }
     suspend fun setRommEnabled(enabled: Boolean) = context.dataStore.edit { it[SettingsKeys.ROMM_ENABLED] = enabled }
     suspend fun setRommUrl(url: String) = context.dataStore.edit { it[SettingsKeys.ROMM_URL] = url.trim().trimEnd('/') }
-    suspend fun setRommToken(token: String) = context.dataStore.edit { it[SettingsKeys.ROMM_TOKEN] = token.trim() }
+    suspend fun setRommToken(token: String) = secretStore.put(SettingsKeys.ROMM_TOKEN, token.trim())
     suspend fun setRommAutoUpload(enabled: Boolean) = context.dataStore.edit { it[SettingsKeys.ROMM_AUTO_UPLOAD] = enabled }
     suspend fun setSaveSyncSavesDir(uri: String) = context.dataStore.edit { it[SettingsKeys.SAVE_SYNC_SAVES_DIR] = uri }
     suspend fun setSaveSyncStatesDir(uri: String) = context.dataStore.edit { it[SettingsKeys.SAVE_SYNC_STATES_DIR] = uri }

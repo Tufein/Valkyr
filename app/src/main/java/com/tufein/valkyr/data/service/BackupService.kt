@@ -12,8 +12,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.tufein.valkyr.BuildConfig
-import com.tufein.valkyr.data.local.SettingsKeys
 import com.tufein.valkyr.data.local.AppSettings
+import com.tufein.valkyr.data.local.SecretStore
+import com.tufein.valkyr.data.local.SettingsKeys
 import com.tufein.valkyr.data.local.dao.DownloadHistoryDao
 import com.tufein.valkyr.data.local.dao.FavouriteDao
 import com.tufein.valkyr.data.local.dao.WishlistDao
@@ -69,7 +70,8 @@ class BackupService @Inject constructor(
     private val journal: GameJournalService,
     private val profiles: AppSettings,
     private val overrides: GameOverrideService,
-    private val plays: PlaySessionService
+    private val plays: PlaySessionService,
+    private val secretStore: SecretStore
 ) {
     data class Summary(
         val settings: Int,
@@ -97,9 +99,13 @@ class BackupService @Inject constructor(
     private suspend fun exportLocked(): Pair<String, Summary> {
         val prefs = context.dataStore.data.first().asMap()
         val settings = JsonObject()
-        // The WebDAV password is the one secret that stays out of every backup file (CloudSettingKeys).
+        // Secret keys live in SecretStore; non-secret prefs go here, followed by the few credentials that travel in backups.
         prefs.forEach { (key, value) ->
             if (!CloudSettingKeys.isSecret(SettingSchema.localName(key.name))) BackupJson.encodeSetting(value)?.let { settings.add(key.name, it) }
+        }
+        BACKUP_SECRET_KEYS.forEach { key ->
+            val value = secretStore.get(key)
+            if (value.isNotEmpty()) BackupJson.encodeSetting(value)?.let { settings.add(key.name, it) }
         }
 
         val sources = JsonParser.parseString(sourcesRepository.exportDocument()).asJsonObject
@@ -249,86 +255,80 @@ class BackupService @Inject constructor(
         val granted = context.contentResolver.persistedUriPermissions.map { it.uri.toString() }.toSet()
         var restored = 0
         var repick = 0
-        profiles.withProfileStateLock { context.dataStore.edit { prefs ->
-            val currentSkipped = prefs.asMap().filter { (key, value) -> key.name in skippedNames && SettingSchema.compatible(key.name, value) }
-            // A folder the backup cannot bring back keeps whatever this install already had.
-            val currentFolders = FOLDER_KEYS.associateWith { prefs[stringPreferencesKey(it)] }
-            val currentConsoleDirs = prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES].orEmpty()
-            // The WebDAV password is not in backups: keep it when the restore leaves the same server and user.
-            val davPassword = stringPreferencesKey(CloudSettingKeys.PASSWORD)
-            val davUrl = stringPreferencesKey(CloudSettingKeys.URL)
-            val davUser = stringPreferencesKey(CloudSettingKeys.USER)
-            val currentDavPassword = prefs[davPassword]
-            val currentDavLogin = prefs[davUrl] to prefs[davUser]
-            // A backup from before the cloud was set up has no cloud settings: those stay as they are.
-            val currentDav = prefs.asMap().filter { it.key.name.startsWith("dav_") }
-            val backupHasDav = settings.any { it.first.startsWith("dav_") }
-            // 4.3.0: the ScreenScraper passwords are not in backups either (same rule as the WebDAV password).
-            val currentScreenScraper = prefs.asMap().filter { it.key.name in ScreenScraper.SETTING_TYPES }
-            // 4.4.0: the TheGamesDB / SteamGridDB keys and the Twitch client secret neither (the client id may).
-            val currentCoverApis = prefs.asMap().filter { it.key.name in CoverApis.SETTING_TYPES }
-            prefs.clear()
-            currentSkipped.forEach { (key, value) -> prefs.put(key.name, value) }
-            settings.forEach { (name, value) ->
-                when (name) {
-                    in FOLDER_KEYS -> {
-                        val uri = value as String
-                        if (uri.isEmpty() || uri in granted) {
-                            prefs[stringPreferencesKey(name)] = uri
+        val restoredSecrets = mutableMapOf<Preferences.Key<String>, String>()
+        profiles.withProfileStateLock {
+            context.dataStore.edit { prefs ->
+                val currentSkipped = prefs.asMap().filter { (key, value) -> key.name in skippedNames && SettingSchema.compatible(key.name, value) }
+                // A folder the backup cannot bring back keeps whatever this install already had.
+                val currentFolders = FOLDER_KEYS.associateWith { prefs[stringPreferencesKey(it)] }
+                val currentConsoleDirs = prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES].orEmpty()
+                // A backup from before a feature was set up keeps the existing non-secret settings; secrets stay untouched in SecretStore.
+                val currentDav = prefs.asMap().filter { it.key.name.startsWith("dav_") && !CloudSettingKeys.isSecret(it.key.name) }
+                val backupHasDav = settings.any { it.first.startsWith("dav_") }
+                val currentScreenScraper = prefs.asMap().filter { it.key.name in ScreenScraper.SETTING_TYPES && !CloudSettingKeys.isSecret(it.key.name) }
+                val currentCoverApis = prefs.asMap().filter { it.key.name == CoverApis.IGDB_CLIENT_ID_KEY }
+                prefs.clear()
+                currentSkipped.forEach { (key, value) -> prefs.put(key.name, value) }
+                settings.forEach { (name, value) ->
+                    when (name) {
+                        in BACKUP_SECRET_KEY_NAMES -> {
+                            restoredSecrets[stringPreferencesKey(name)] = value as String
                             restored++
-                        } else {
-                            repick++
                         }
-                    }
-                    SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES.name -> {
-                        @Suppress("UNCHECKED_CAST")
-                        val entries = value as Set<String>
-                        // A folder inside a granted tree (smart storage's console folders on the SD card) is usable too.
-                        val usable = entries.filter { entry ->
-                            val uri = entry.substringAfter(':', "")
-                            uri in granted || SmartStorage.treeOf(uri)?.let { it in granted } == true
+                        in FOLDER_KEYS -> {
+                            val uri = value as String
+                            if (uri.isEmpty() || uri in granted) {
+                                prefs[stringPreferencesKey(name)] = uri
+                                restored++
+                            } else {
+                                repick++
+                            }
                         }
-                        repick += entries.size - usable.size
-                        val usableIds = usable.map { it.substringBefore(':') }.toSet()
-                        prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] =
-                            usable.toSet() + currentConsoleDirs.filter { it.substringBefore(':') !in usableIds }
-                        restored++
-                    }
-                    else -> {
-                        prefs.put(name, value)
-                        restored++
+                        SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES.name -> {
+                            @Suppress("UNCHECKED_CAST")
+                            val entries = value as Set<String>
+                            // A folder inside a granted tree (smart storage's console folders on the SD card) is usable too.
+                            val usable = entries.filter { entry ->
+                                val uri = entry.substringAfter(':', "")
+                                uri in granted || SmartStorage.treeOf(uri)?.let { it in granted } == true
+                            }
+                            repick += entries.size - usable.size
+                            val usableIds = usable.map { it.substringBefore(':') }.toSet()
+                            prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] =
+                                usable.toSet() + currentConsoleDirs.filter { it.substringBefore(':') !in usableIds }
+                            restored++
+                        }
+                        else -> {
+                            prefs.put(name, value)
+                            restored++
+                        }
                     }
                 }
+                currentFolders.forEach { (name, value) ->
+                    val key = stringPreferencesKey(name)
+                    if (prefs[key].isNullOrEmpty() && !value.isNullOrEmpty()) prefs[key] = value
+                }
+                if (prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] == null && currentConsoleDirs.isNotEmpty()) {
+                    prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] = currentConsoleDirs
+                }
+                if (!backupHasDav) currentDav.forEach { (key, value) -> @Suppress("UNCHECKED_CAST") prefs[key as Preferences.Key<Any>] = value }
+                val backupHasScreenScraper = settings.any { it.first in ScreenScraper.SETTING_TYPES }
+                if (!backupHasScreenScraper) currentScreenScraper.forEach { (key, value) -> @Suppress("UNCHECKED_CAST") prefs[key as Preferences.Key<Any>] = value }
+                val backupHasIgdbId = settings.any { it.first == CoverApis.IGDB_CLIENT_ID_KEY }
+                // A backup without a client id (older, or never set up) keeps the one this install has.
+                if (!backupHasIgdbId) currentCoverApis[stringPreferencesKey(CoverApis.IGDB_CLIENT_ID_KEY)]?.let { prefs[stringPreferencesKey(CoverApis.IGDB_CLIENT_ID_KEY)] = it as String }
+                // Restoring must never send the user back through the first-run tour.
+                prefs[SettingsKeys.ONBOARDING_DONE] = true
             }
-            currentFolders.forEach { (name, value) ->
-                val key = stringPreferencesKey(name)
-                if (prefs[key].isNullOrEmpty() && !value.isNullOrEmpty()) prefs[key] = value
+            // Write restored backup-traveling keys into the vault; excluded secrets stay untouched in SecretStore.
+            BACKUP_SECRET_KEYS.forEach { key ->
+                val restoredValue = restoredSecrets[key]
+                when {
+                    restoredValue != null -> secretStore.put(key, restoredValue)
+                    key.name !in skippedNames -> secretStore.remove(key)
+                }
             }
-            if (prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] == null && currentConsoleDirs.isNotEmpty()) {
-                prefs[SettingsKeys.CONSOLE_DOWNLOAD_DIRECTORIES] = currentConsoleDirs
-            }
-            if (!backupHasDav) currentDav.forEach { (key, value) -> @Suppress("UNCHECKED_CAST") prefs[key as Preferences.Key<Any>] = value }
-            if (!currentDavPassword.isNullOrEmpty() &&
-                CloudSettingKeys.keepsPassword(currentDavLogin.first, currentDavLogin.second, prefs[davUrl], prefs[davUser])
-            ) prefs[davPassword] = currentDavPassword
-            val backupHasScreenScraper = settings.any { it.first in ScreenScraper.SETTING_TYPES }
-            if (!backupHasScreenScraper) currentScreenScraper.forEach { (key, value) -> @Suppress("UNCHECKED_CAST") prefs[key as Preferences.Key<Any>] = value }
-            ScreenScraper.keptSecrets(
-                current = currentScreenScraper.entries.associate { it.key.name to (it.value as? String).orEmpty() },
-                restored = ScreenScraper.SETTING_TYPES.keys.associateWith { prefs[stringPreferencesKey(it)].orEmpty() },
-                backupHasScreenScraper = backupHasScreenScraper
-            ).forEach { (name, value) -> prefs[stringPreferencesKey(name)] = value }
-            val backupHasIgdbId = settings.any { it.first == CoverApis.IGDB_CLIENT_ID_KEY }
-            // A backup without a client id (older, or never set up) keeps the one this install has.
-            if (!backupHasIgdbId) currentCoverApis[stringPreferencesKey(CoverApis.IGDB_CLIENT_ID_KEY)]?.let { prefs[stringPreferencesKey(CoverApis.IGDB_CLIENT_ID_KEY)] = it as String }
-            CoverApis.keptSecrets(
-                current = currentCoverApis.entries.associate { it.key.name to (it.value as? String).orEmpty() },
-                restored = CoverApis.SETTING_TYPES.keys.associateWith { prefs[stringPreferencesKey(it)].orEmpty() },
-                backupHasIgdbId = backupHasIgdbId
-            ).forEach { (name, value) -> prefs[stringPreferencesKey(name)] = value }
-            // Restoring must never send the user back through the first-run tour.
-            prefs[SettingsKeys.ONBOARDING_DONE] = true
-        } }
+        }
         return restored to repick
     }
 
@@ -353,6 +353,13 @@ class BackupService @Inject constructor(
     companion object {
         /** The largest backup text a restore accepts; a cloud backup above it is not uploaded. */
         const val MAX_BACKUP_BYTES = 8 * 1024 * 1024
+        internal val BACKUP_SECRET_KEYS: List<Preferences.Key<String>> = listOf(
+            SettingsKeys.TORBOX_API_KEY,
+            SettingsKeys.REAL_DEBRID_API_KEY,
+            SettingsKeys.ROMM_TOKEN,
+            stringPreferencesKey("ra_api_key")
+        )
+        private val BACKUP_SECRET_KEY_NAMES: Set<String> = BACKUP_SECRET_KEYS.mapTo(HashSet()) { it.name }
         private val FOLDER_KEYS = setOf(
             SettingsKeys.DOWNLOAD_DIRECTORY.name,
             SettingsKeys.ESDE_DIRECTORY.name,
