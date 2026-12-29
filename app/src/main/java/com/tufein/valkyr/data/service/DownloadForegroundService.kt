@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import com.tufein.valkyr.DogmatixApplication
 import com.tufein.valkyr.R
+import com.tufein.valkyr.data.model.DownloadStatus
 import com.tufein.valkyr.util.NotifAction
 import com.tufein.valkyr.util.NotificationActions
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -52,6 +54,9 @@ class DownloadForegroundService : Service() {
         private const val TAG = "DownloadFgService"
         /** How long the service waits after the last download before it stops (queues hand over in between). */
         private const val IDLE_GRACE_MS = 3_000L
+        /** The wake lock is taken in short slices and renewed while a download is active (no untimed hold). */
+        private const val WAKELOCK_SLICE_MS = 15 * 60_000L
+        private const val WAKELOCK_RENEW_MS = 5 * 60_000L
 
         /** True from the first start until the service decided to stop; read by [DownloadService]. */
         @Volatile var running = false
@@ -64,9 +69,20 @@ class DownloadForegroundService : Service() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dogmatix:DownloadWakeLock").apply {
             setReferenceCounted(false)
-            acquire()
+            acquire(WAKELOCK_SLICE_MS)
         }
         powerHold.start()
+        // Renew the wake lock in bounded slices while downloads are active; release it when not.
+        scope.launch {
+            while (isActive) {
+                delay(WAKELOCK_RENEW_MS)
+                val lock = wakeLock ?: continue
+                if (running && downloadService.hasActiveDownloads()) {
+                    if (lock.isHeld) lock.release()
+                    lock.acquire(WAKELOCK_SLICE_MS)
+                } else if (lock.isHeld) lock.release()
+            }
+        }
         scope.launch {
             downloadService.anyActive.distinctUntilChanged().collectLatest { active ->
                 if (!active) {
@@ -119,9 +135,15 @@ class DownloadForegroundService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Android 15's daily limit for data-sync services: give the foreground back; downloads keep running while the app lives. */
+    /**
+     * Android 15's daily limit for data-sync services: park what was running (resumable, like the power
+     * rules park downloads) and give the foreground back instead of being frozen mid-write later.
+     */
     override fun onTimeout(startId: Int, fgsType: Int) {
-        Log.w(TAG, "Foreground time limit reached; stopping the service, downloads continue")
+        Log.w(TAG, "Foreground time limit reached; parking active downloads until resumed")
+        downloadService.downloads.value
+            .filter { it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED }
+            .forEach { downloadService.pauseDownload(it.fileName, byUser = false) }
         running = false
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()

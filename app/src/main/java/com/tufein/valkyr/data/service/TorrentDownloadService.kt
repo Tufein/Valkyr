@@ -43,18 +43,33 @@ class TorrentDownloadService @Inject constructor(
     // handle is later invalidated (e.g. session stopped during app shutdown before copy finishes).
     private val fileInfoCache = ConcurrentHashMap<String, TorrentFileInfo>()
     // A queued sibling can start while another finishes. Keep same-torrent priority/tracking/
-    // release operations together; copying/extraction runs outside these locks.
-    private val downloadMutexes = ConcurrentHashMap<String, Mutex>()
+    // release operations together; copying/extraction runs outside these locks. Each lock counts
+    // its callers so the entry is dropped once nobody holds or waits on it (no unbounded growth).
+    private class LockRef {
+        val mutex = Mutex()
+        var users = 0
+    }
 
-    private fun mutexFor(magnet: String): Mutex =
-        downloadMutexes.getOrPut(FileParsingUtils.optimizeMagnetUri(magnet)) { Mutex() }
+    private val downloadMutexes = ConcurrentHashMap<String, LockRef>()
+
+    private suspend fun <T> withTorrentLock(magnet: String, block: suspend () -> T): T {
+        val key = FileParsingUtils.optimizeMagnetUri(magnet)
+        val ref = downloadMutexes.compute(key) { _, old -> (old ?: LockRef()).also { it.users++ } }!!
+        try {
+            return ref.mutex.withLock { block() }
+        } finally {
+            downloadMutexes.computeIfPresent(key) { _, current ->
+                if (current === ref && --current.users <= 0) null else current
+            }
+        }
+    }
 
     fun getFileInfo(fileName: String): TorrentFileInfo? = fileInfoCache[fileName]
 
     suspend fun startDownload(file: DownloadableFileEntity) = withContext(Dispatchers.IO) {
         val magnet = file.torrentMagnet
             ?: throw IllegalArgumentException("No torrentMagnet on ${file.fileName}")
-        mutexFor(magnet).withLock { startDownloadLocked(file, magnet) }
+        withTorrentLock(magnet) { startDownloadLocked(file, magnet) }
     }
 
     private suspend fun startDownloadLocked(file: DownloadableFileEntity, magnet: String) {
@@ -122,7 +137,7 @@ class TorrentDownloadService @Inject constructor(
 
     suspend fun finishDownload(file: DownloadableFileEntity) = withContext(Dispatchers.IO) {
         val magnet = file.torrentMagnet ?: return@withContext
-        mutexFor(magnet).withLock { finishDownloadLocked(file, magnet) }
+        withTorrentLock(magnet) { finishDownloadLocked(file, magnet) }
     }
 
     private fun finishDownloadLocked(file: DownloadableFileEntity, magnet: String) {
@@ -148,7 +163,7 @@ class TorrentDownloadService @Inject constructor(
      */
     suspend fun pauseDownload(file: DownloadableFileEntity) = withContext(Dispatchers.IO) {
         val magnet = file.torrentMagnet ?: return@withContext
-        mutexFor(magnet).withLock { pauseDownloadLocked(file, magnet) }
+        withTorrentLock(magnet) { pauseDownloadLocked(file, magnet) }
     }
 
     private fun pauseDownloadLocked(file: DownloadableFileEntity, magnet: String) {
@@ -164,7 +179,7 @@ class TorrentDownloadService @Inject constructor(
 
     suspend fun cancelDownload(file: DownloadableFileEntity, reportStatus: Boolean = true) = withContext(Dispatchers.IO) {
         val magnet = file.torrentMagnet ?: return@withContext
-        mutexFor(magnet).withLock { cancelDownloadLocked(file, magnet, reportStatus) }
+        withTorrentLock(magnet) { cancelDownloadLocked(file, magnet, reportStatus) }
     }
 
     private fun cancelDownloadLocked(file: DownloadableFileEntity, magnet: String, reportStatus: Boolean) {

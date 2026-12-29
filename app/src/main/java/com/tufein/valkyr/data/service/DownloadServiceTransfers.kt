@@ -261,7 +261,7 @@ internal suspend fun DownloadService.performDebridDownloadInner(file: Downloadab
     // torrent up again and resume the HTTP transfer from what is already on disk.
     val previous = historyDao.getByFileName(file.fileName)
     val resumed = previous?.debridTorrentId?.takeIf { previous.debridProvider == client.provider.name }?.let { id ->
-        runCatching { client.getTorrent(id) }.getOrNull()
+        runCatching { client.getTorrent(id) }.getOrElse { if (it is CancellationException) throw it; null }
             ?.takeIf { it.downloadFinished }
             ?.let { t -> t.files.firstOrNull { it.id == previous.debridFileId }?.let { f -> t to f } }
     }
@@ -294,7 +294,7 @@ internal suspend fun DownloadService.performDebridDownloadInner(file: Downloadab
             delay(when { cached || elapsed < 30_000L -> 3_000L; elapsed < 5 * 60_000L -> 10_000L; else -> 30_000L })
             // Services answer 5xx now and then while a torrent is being fetched: keep polling.
             torrent = runCatching { client.getTorrent(id) }.getOrElse { e ->
-                if (e is DebridAuthException || ++pollErrors > 5) throw e
+                if (e is CancellationException || e is DebridAuthException || ++pollErrors > 5) throw e
                 Log.w(TAG, "$label poll error (${pollErrors}/5): ${e.message}")
                 torrent
             }
@@ -396,7 +396,7 @@ internal suspend fun DownloadService.mirrorsOf(file: DownloadableFileEntity): Li
     entries.filter { it.enabled && it.mirrors.isNotEmpty() }.firstNotNullOfOrNull { entry ->
         MirrorUrls.alternatives(file.downloadUrl, entry.url, entry.mirrors).takeIf { it.isNotEmpty() }
     }.orEmpty()
-}.getOrDefault(emptyList())
+}.getOrElse { if (it is CancellationException) throw it; emptyList() }
 
 /** [trustRecord]: continue a noted partial whatever address it came from (debrid links change every time). */
 internal suspend fun DownloadService.performHttpDownloadAttempt(file: DownloadableFileEntity, downloadUrl: String, resumable: Boolean = false, trustRecord: Boolean = false) {

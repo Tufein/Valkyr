@@ -5,6 +5,7 @@ import com.tufein.valkyr.data.model.DebridProvider
 import com.tufein.valkyr.data.repository.SettingsRepository
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -52,7 +53,7 @@ class TorBoxClient @Inject constructor(
     override suspend fun getTorrent(id: String): DebridTorrent = withContext(Dispatchers.IO) {
         // `mylist?id=` answers 500 while a fresh torrent is still in metaDL: fall back to the full list.
         val data = runCatching { call("GET", "/api/torrents/mylist?id=$id&bypass_cache=true") }
-            .getOrElse { e -> if (e is DebridAuthException) throw e else call("GET", "/api/torrents/mylist?bypass_cache=true") }
+            .getOrElse { e -> if (e is CancellationException || e is DebridAuthException) throw e else call("GET", "/api/torrents/mylist?bypass_cache=true") }
         val obj = when {
             data.isJsonObject -> data.asJsonObject
             data.isJsonArray -> data.asJsonArray.map { it.asJsonObject }.firstOrNull { it.get("id")?.asInt?.toString() == id }

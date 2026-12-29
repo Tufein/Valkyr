@@ -837,8 +837,10 @@ class DownloadService @Inject constructor(
 
     fun retryDownload(fileName: String) {
         userActed(fileName)
-        autoRetries.remove(fileName)
-        switchedOnce.remove(fileName)
+        synchronized(startLock) {
+            autoRetries.remove(fileName)
+            switchedOnce.remove(fileName)
+        }
         restartDownload(fileName)
     }
 
@@ -867,7 +869,7 @@ class DownloadService @Inject constructor(
      */
     fun retryDownloads(fileNames: List<String>, byUser: Boolean = true): Int {
         if (byUser) fileNames.forEach(::userActed)
-        fileNames.forEach { autoRetries.remove(it); switchedOnce.remove(it) }
+        synchronized(startLock) { fileNames.forEach { autoRetries.remove(it); switchedOnce.remove(it) } }
         lateinit var jobs: List<Job>
         val entities = synchronized(startLock) {
             downloadProgressTracker.resetDownloadsForRetry(fileNames).mapNotNull { downloadEntities[it] }.also { entities ->
